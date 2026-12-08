@@ -171,7 +171,7 @@ function rowHtml(t, me, isPast){
   let h = '<div class="trow' + (t.cancelled ? " cancelled" : "") + (tl.yes.length ? " has-yes" : "") + (open ? " open" : "") + '" data-row="' + t.id + '">' +
     '<div class="t-date"><b>' + fmtDay(t.date).slice(3) + '</b><span>' + fmtDay(t.date).slice(0, 2) + '</span></div>' +
     '<div class="t-main"><div class="t-name">' + esc(t.name) + (url ? ' <a class="t-ext" href="' + esc(url) + '" target="_blank" rel="noopener" title="Auf tabletopturniere.de öffnen">' + ICO.ext + '</a>' : '') + '</div>' +
-      '<div class="t-meta">' + ICO.pin + ' ' + esc((t.plz ? t.plz + " " : "") + (t.city || "")) + (nearBerlin(t) ? ' <span class="tag near">nah</span>' : '') +
+      '<div class="t-meta"><button type="button" class="t-loc" data-map="' + t.id + '" title="Auf der Karte zeigen">' + ICO.pin + ' ' + esc((t.plz ? t.plz + " " : "") + (t.city || "")) + (t.geo ? ' <span class="km">· ' + kmFromBerlin(t.geo) + ' km</span>' : '') + '</button>' + (nearBerlin(t) ? ' <span class="tag near">nah</span>' : '') +
       (t.cancelled ? ' <span class="tag bad">abgesagt</span>' : si ? ' <span class="slots' + (si.full ? " full" : "") + '" title="Anmeldungen / Plätze">' + si.a + '/' + si.b + (si.full ? ' · voll' : '') + '</span>' : '') +
       (t.src !== "t3" ? ' <span class="tag">eigener Termin</span>' : '') + '</div></div>' +
     '<button type="button" class="t-team" data-team="' + t.id + '" aria-expanded="' + open + '">' +
@@ -198,6 +198,74 @@ function popFor(btn){
   const w = pop.offsetWidth; pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; pop.style.top = (r.bottom + window.scrollY + 6) + "px";
 }
 
+// ---------- Karte: Klick auf PLZ/Ort öffnet ein Fenster mit Karte und Pin ----------
+const BERLIN = [52.5200, 13.4050];
+function kmFromBerlin(g){
+  const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(g[0] - BERLIN[0]), dLo = rad(g[1] - BERLIN[1]);
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(rad(BERLIN[0])) * Math.cos(rad(g[0])) * Math.sin(dLo / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+}
+// Koordinaten zur PLZ über OpenStreetMap (Nominatim); einmal gefunden, werden sie am Turnier gespeichert
+async function geocode(t){
+  if (t.geo) return t.geo;
+  const base = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&accept-language=de";
+  const tries = [];
+  if (t.plz) tries.push(base + "&postalcode=" + encodeURIComponent(t.plz));
+  if (t.city) tries.push(base + "&q=" + encodeURIComponent(((t.plz || "") + " " + t.city).trim()));
+  for (const u of tries){
+    try { const j = await (await fetch(u, { headers: { Accept: "application/json" } })).json();
+      if (j && j[0]){ const g = [+(+j[0].lat).toFixed(5), +(+j[0].lon).toFixed(5)]; const id = t.id; mutate(s => { const x = s.tournaments.find(y => y.id === id); if (x) x.geo = g; }); return g; } } catch (e) {}
+  }
+  return null;
+}
+let leafletP = null;
+function loadLeaflet(){
+  if (window.L) return Promise.resolve(window.L);
+  if (leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    js.onload = () => window.L ? res(window.L) : rej(new Error("Leaflet fehlt")); js.onerror = () => { leafletP = null; rej(new Error("Karte konnte nicht geladen werden")); };
+    document.head.appendChild(js);
+  });
+  return leafletP;
+}
+const PIN_SVG = '<svg viewBox="0 0 32 44" width="32" height="44" aria-hidden="true"><path d="M16 1C8 1 2 7.2 2 15c0 10.5 14 27 14 27s14-16.5 14-27C30 7.2 24 1 16 1z" fill="#c9a24a" stroke="#1a1408" stroke-width="2"/><circle cx="16" cy="15" r="5.5" fill="#1a1408"/></svg>';
+let mapObj = null;
+function closeModal(){ const m = document.getElementById("modal"); m.hidden = true; if (mapObj){ mapObj.remove(); mapObj = null; } document.getElementById("modalBox").innerHTML = ""; }
+async function openMap(tid){
+  const t = state.tournaments.find(x => x.id === tid); if (!t) return;
+  const addr = ((t.plz || "") + " " + (t.city || "")).trim(), q = encodeURIComponent(addr + ", Deutschland"), url = tUrl(t);
+  const box = document.getElementById("modalBox"), m = document.getElementById("modal");
+  box.innerHTML = '<div class="mb-h"><div><h3>' + esc(t.name) + '</h3><div class="mb-sub">' + fmtLong(t.date) + ' · ' + ICO.pin + ' ' + esc(addr) + '<span id="mapKm"></span></div></div><button type="button" class="ib" data-close title="Schließen">' + ICO.x + '</button></div>' +
+    '<div class="mapbox" id="mapBox"><div class="map-msg">Karte wird geladen …</div></div>' +
+    '<div class="mb-f"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' +
+    '<a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&origin=Berlin&destination=' + q + '" target="_blank" rel="noopener">Route ab Berlin</a>' +
+    (url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">Zum Turnier ' + ICO.ext + '</a>' : '') + '</div>';
+  m.hidden = false;
+  const g = await geocode(t), mb = document.getElementById("mapBox"); if (!mb || m.hidden) return;
+  if (!g){ mb.innerHTML = '<div class="map-msg">Ort nicht gefunden. Über „In Google Maps öffnen“ geht es trotzdem.</div>'; return; }
+  const km = document.getElementById("mapKm"); if (km) km.textContent = " · ca. " + kmFromBerlin(g) + " km Luftlinie von Berlin";
+  try {
+    const L = await loadLeaflet(); if (m.hidden) return;
+    mb.innerHTML = ""; mapObj = L.map(mb, { zoomControl: true, scrollWheelZoom: true }).setView(g, 7);
+    // Dunkle Esri-Karte (ohne API-Key) plus Ortsnamen; den Messington gibt ein CSS-Filter
+    const esri = n => "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/" + n + "/MapServer/tile/{z}/{y}/{x}";
+    L.tileLayer(esri("World_Dark_Gray_Base"), { maxZoom: 16, attribution: 'Karte &copy; Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(mapObj);
+    L.tileLayer(esri("World_Dark_Gray_Reference"), { maxZoom: 16 }).addTo(mapObj);
+    L.marker(g, { icon: L.divIcon({ className: "gpin", html: PIN_SVG, iconSize: [32, 44], iconAnchor: [16, 43] }), title: t.name }).addTo(mapObj);
+    // Berlin immer mit im Bild: kleiner Punkt, gestrichelte Linie zum Turnierort, Ausschnitt passend auf beide
+    L.marker(BERLIN, { icon: L.divIcon({ className: "bpin", html: '<span></span><b>Berlin</b>', iconSize: [12, 12], iconAnchor: [6, 6] }), title: "Berlin", keyboard: false }).addTo(mapObj);
+    L.polyline([BERLIN, g], { color: "#e0bd66", weight: 2, opacity: .8, dashArray: "6 7" }).addTo(mapObj);
+    const fit = () => { if (!mapObj) return; mapObj.invalidateSize(); mapObj.fitBounds(L.latLngBounds([BERLIN, g]), { padding: [60, 60], maxZoom: 9 }); };
+    fit(); setTimeout(fit, 60);
+  } catch (e) {
+    // Ersatz ohne Bibliothek: OpenStreetMap-Karte als eingebettete Seite
+    const d = .06;
+    mb.innerHTML = '<iframe class="map-frame" title="Karte" src="https://www.openstreetmap.org/export/embed.html?bbox=' + (g[1] - d * 1.6) + '%2C' + (g[0] - d) + '%2C' + (g[1] + d * 1.6) + '%2C' + (g[0] + d) + '&layer=mapnik&marker=' + g[0] + '%2C' + g[1] + '"></iframe>';
+  }
+}
+
 // ---------- Kalender ----------
 const CALS = { y: 0, m: 0, who: "", team: false, pop: null };
 (function(){ const d = new Date(); CALS.y = d.getFullYear(); CALS.m = d.getMonth(); })();
@@ -209,6 +277,8 @@ function renderCalendar(){
   h += '<div class="calbar"><div class="calnav"><button type="button" class="ib" data-cm="-1">' + ICO.left + '</button><b>' + MONTHS[CALS.m] + ' ' + CALS.y + '</b><button type="button" class="ib" data-cm="1">' + ICO.right + '</button><button type="button" class="linkbtn" data-cm="0">Heute</button></div>' +
     '<div class="seg"><button type="button" class="' + (!CALS.team ? "on" : "") + '" data-cteam="0">Person</button><button type="button" class="' + (CALS.team ? "on" : "") + '" data-cteam="1">Ganzes Team</button></div>' +
     (!CALS.team ? '<select id="calWho">' + players().map(x => '<option value="' + x.id + '"' + (x.id === CALS.who ? " selected" : "") + '>' + esc(x.name) + (x.id === me ? " (ich)" : "") + '</option>').join("") + '</select>' : '') + '</div>';
+  if (!me) h += '<div class="note">Du bist nicht angemeldet: Der Kalender ist nur zum Ansehen. Oben rechts über das Konto-Symbol anmelden.</div>';
+  else if (!CALS.team && CALS.who !== me) h += '<div class="note">Du siehst den Kalender von ' + esc((p || {}).name || "") + '. Ändern kannst du nur deinen eigenen.</div>';
   h += '<p class="calhelp">Mit der Maus über einen Tag fahren (am Handy antippen): dort ' + (CALS.team ? 'siehst du, wer kann, und stimmst für die Turniere ab.' : 'setzt du <span class="lg lg-free">kann</span> / <span class="lg lg-block">kann nicht</span> und stimmst direkt für die Turniere des Tages ab. Für Urlaub o. Ä. unten einen Zeitraum eintragen.') + '</p>';
   const first = new Date(CALS.y, CALS.m, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
   const tByDay = {}; visibleTournaments().forEach(t => { (tByDay[t.date] = tByDay[t.date] || []).push(t); });
@@ -225,9 +295,9 @@ function renderCalendar(){
     h += '<div class="' + cls + (CALS.pop === ds ? " hot" : "") + '" data-day="' + ds + '" tabindex="0">' + inner + '</div>';
   }
   h += '</div></div>';
-  if (!CALS.team && p){
+  if (!CALS.team && p && p.id === me){
     const items = (state.cal[p.id] || []).slice().sort((a, b) => a.start.localeCompare(b.start));
-    h += '<div class="card calform"><h3>Zeitraum eintragen' + (p.id === me ? "" : " für " + esc(p.name)) + '</h3><div class="row">' +
+    h += '<div class="card calform"><h3>Zeitraum eintragen</h3><div class="row">' +
       '<label>Von<input type="date" id="cfFrom"></label><label>Bis<input type="date" id="cfTo"></label>' +
       '<label>Art<select id="cfType"><option value="block">kann nicht</option><option value="free">kann</option></select></label>' +
       '<label class="grow">Notiz<input type="text" id="cfNote" placeholder="z. B. Urlaub" maxlength="40"></label>' +
@@ -241,9 +311,14 @@ function renderCalendar(){
 }
 // Tagesfenster im Kalender: Verfügbarkeit setzen und für die Turniere des Tages abstimmen
 function calPopHtml(ds){
-  const who = CALS.team ? getMe() : CALS.who, p = playerById(who), ts = visibleTournaments().filter(t => t.date === ds);
+  const me = getMe(), who = CALS.team ? me : CALS.who, p = playerById(who), ts = visibleTournaments().filter(t => t.date === ds);
+  const edit = !!me && who === me;   // ändern nur für sich selbst, andere nur ansehen
   let h = '<div class="cp-h">' + fmtLong(ds) + '</div>';
-  if (!CALS.team && p){
+  if (!CALS.team && p && !edit){
+    const c = calStatus(p.id, ds);
+    h += '<div class="cp-sec"><span class="cp-l">' + esc(p.name) + '</span>' + (c ? '<span class="cp-tp ' + (c.st === "yes" ? "f" : "b") + '">' + (c.st === "yes" ? "kann" : "kann nicht") + (c.item.note ? " · " + esc(c.item.note) : "") + '</span>' : '<span class="mut">nichts eingetragen</span>') + '</div>';
+  }
+  if (!CALS.team && p && edit){
     const c = calStatus(p.id, ds), single = (state.cal[p.id] || []).find(i => i.start === ds && (i.end || i.start) === ds);
     const cur = single ? single.type : "";
     h += '<div class="cp-sec"><span class="cp-l">' + (who === getMe() ? "Ich" : esc(p.name)) + '</span><div class="cp-av">' +
@@ -257,9 +332,10 @@ function calPopHtml(ds){
   if (ts.length){
     h += ts.map(t => { const v = p ? effVote(t, p.id) : { st: "" }, tl = tally(t);
       return '<div class="cp-t"><div class="cp-tn"><b>' + esc(t.name) + '</b><span>' + esc(t.city || "") + ' · ' + tl.yes.length + '× Ja' + (t.cancelled ? ' · abgesagt' : '') + '</span></div>' +
-        (p ? '<div class="vote">' + ["yes", "maybe", "no"].map(k => '<button type="button" class="vb vb-' + k + (v.st === k ? (v.src === "cal" ? " on cal" : " on") : "") + '" data-vote="' + k + '" data-t="' + t.id + '" data-pid="' + p.id + '" title="' + ST[k] + '">' + ICO[k] + '</button>').join("") + '</div>' : '') + '</div>'; }).join("");
+        (p && edit ? '<div class="vote">' + ["yes", "maybe", "no"].map(k => '<button type="button" class="vb vb-' + k + (v.st === k ? (v.src === "cal" ? " on cal" : " on") : "") + '" data-vote="' + k + '" data-t="' + t.id + '" data-pid="' + p.id + '" title="' + ST[k] + '">' + ICO[k] + '</button>').join("") + '</div>' : '') + '</div>'; }).join("");
   } else h += '<div class="cp-sec mut">Kein Turnier an diesem Tag.</div>';
-  if (!p) h += '<div class="cp-sec mut">Oben rechts anmelden, um abzustimmen.</div>';
+  if (!me) h += '<div class="cp-sec mut">Oben rechts anmelden, um einzutragen und abzustimmen.</div>';
+  else if (!edit) h += '<div class="cp-sec mut">Du siehst den Kalender von ' + esc(p ? p.name : "") + '. Ändern kann jede Person nur ihren eigenen.</div>';
   return h;
 }
 let calHideT = null, calSwitchT = null;
@@ -402,11 +478,13 @@ document.addEventListener("click", e => { if (!meWrap.contains(e.target)) meWrap
 document.addEventListener("click", e => {
   const g = s => e.target.closest(s);
   let b;
-  if ((b = g("[data-login]"))){ localStorage.setItem(ME_KEY, b.dataset.login); meWrap.classList.remove("open"); render(); return; }
-  if (g("[data-logout]")){ localStorage.removeItem(ME_KEY); meWrap.classList.remove("open"); render(); return; }
+  if ((b = g("[data-login]"))){ localStorage.setItem(ME_KEY, b.dataset.login); CALS.who = b.dataset.login; meWrap.classList.remove("open"); render(); return; }
+  if (g("[data-logout]")){ localStorage.removeItem(ME_KEY); CALS.who = ""; hideCalPop(true); meWrap.classList.remove("open"); render(); return; }
   if (g("[data-mm]")){ meWrap.classList.remove("open"); return; }
-  if ((b = g("[data-vote]"))){ const pid = b.dataset.pid || getMe(); if (pid) setVote(b.dataset.t, pid, b.dataset.vote); return; }
-  if ((b = g("[data-cset]"))){ calSetDay(b.dataset.pid, b.dataset.ds, b.dataset.cset); return; }
+  if ((b = g("[data-vote]"))){ const me = getMe(); if (me) setVote(b.dataset.t, me, b.dataset.vote); return; }
+  if ((b = g("[data-cset]"))){ const me = getMe(); if (me && b.dataset.pid === me) calSetDay(me, b.dataset.ds, b.dataset.cset); return; }
+  if ((b = g("[data-map]"))){ openMap(b.dataset.map); return; }
+  if (g("[data-close]") || e.target.id === "modal"){ closeModal(); return; }
   if ((b = g("[data-row]")) && !g("button,a,input,select,label")){ UIS.open = UIS.open === b.dataset.row ? null : b.dataset.row; document.getElementById("pop").hidden = true; render(); return; }
   if ((b = g("[data-team]"))){ UIS.open = UIS.open === b.dataset.team ? null : b.dataset.team; document.getElementById("pop").hidden = true; render(); return; }
   if (g("[data-past]")){ UIS.showPast = !UIS.showPast; render(); return; }
@@ -414,8 +492,8 @@ document.addEventListener("click", e => {
   if ((b = g("[data-cteam]"))){ CALS.team = b.dataset.cteam === "1"; render(); return; }
   if ((b = g("[data-day]"))){ if (CALS.pop === b.dataset.day && !matchMedia("(hover: hover)").matches) hideCalPop(true); else showCalPop(b.dataset.day); return; }
   if (CALS.pop && !g("#calPop")) hideCalPop(true);
-  if ((b = g("[data-cdel]"))){ const id = b.dataset.cdel; mutate(s => { s.cal[CALS.who] = (s.cal[CALS.who] || []).filter(x => x.id !== id); }); return; }
-  if (g("#cfAdd")){
+  if ((b = g("[data-cdel]"))){ if (CALS.who !== getMe()) return; const id = b.dataset.cdel; mutate(s => { s.cal[CALS.who] = (s.cal[CALS.who] || []).filter(x => x.id !== id); }); return; }
+  if (g("#cfAdd")){ if (!getMe() || CALS.who !== getMe()) return;
     const f = document.getElementById("cfFrom").value, t = document.getElementById("cfTo").value || f;
     if (!f){ alert("Bitte ein Startdatum wählen."); return; }
     const a = f <= t ? f : t, z = f <= t ? t : f;
@@ -450,6 +528,7 @@ document.addEventListener("click", e => {
     a.href = URL.createObjectURL(blob); a.download = "ttb-turnierplaner-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
   }
 });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("modal").hidden) closeModal(); });
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "fCancel" || t.id === "fYes" || t.id === "fNear"){ const k = { fCancel: "hideCancelled", fYes: "onlyYes", fNear: "onlyNear" }[t.id]; prefs[k] = t.checked; savePrefs(); render(); return; }
