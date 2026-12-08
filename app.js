@@ -20,9 +20,12 @@ const FIREBASE_CONFIG = {
 };
 const CLOUD = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && window.firebase);
 const T3 = "https://www.tabletopturniere.de/t3_tournament.php?tid=";
-// Turniere von tabletopturniere.de/overview?gid=142 (Stand 08.12.2026)
+// Turniere von tabletopturniere.de/overview?gid=142 inkl. Details der Turnierseiten (Stand 08.12.2026)
 const SEED_AT = "08.12.2026";
-const SEED = [{"tid":"41956","date":"2026-12-12","name":"N³ Cup V - Warhammer Age of Sigmar","plz":"90411","city":"Nürnberg","slots":"34/30"},{"tid":"41992","date":"2026-12-12","name":"Fumble Bowl VII -Age of Sigmar","plz":"53229","city":"Bonn","slots":"29/24"},{"tid":"39893","date":"2026-12-12","name":"33th Blue and White Wolves Games Clash","plz":"39108","city":"Magdeburg","slots":"16/20"},{"tid":"41480","date":"2026-12-12","name":"34. Bedburger Scheunenrangeln","plz":"50181","city":"Bedburg","slots":"23/40"},{"tid":"41918","date":"2026-12-19","name":"Age of Oheim IX","plz":"97508","city":"Obereuerheim","slots":"34/30"},{"tid":"41221","date":"2026-12-20","name":"9. Würfelpech AoS-Hausturnier","plz":"06114","city":"Halle (Saale)","slots":"16/14"},{"tid":"41872","date":"2026-12-27","name":"Wir helfen Kindern","plz":"89075","city":"Ulm","slots":"12/14"},{"tid":"41717","date":"2027-01-06","name":"8. AOS Turnier der Tabletop Knights","plz":"84489","city":"Burghausen","slots":"20/30"},{"tid":"41308","date":"2027-01-16","name":"6. AoS Hansecup (Lüneburg) a part of „The Gargoyle Games\"","plz":"21357","city":"Bardowick","slots":"17/18"},{"tid":"42222","date":"2027-01-17","name":"Holoclash AoS Nr.2 / 2000pts Turnier","plz":"49835","city":"Wietmarschen","slots":"17/20"},{"tid":"41644","date":"2027-01-23","name":"Baltic Bash GT 4","plz":"18107","city":"Rostock","slots":"27/40"},{"tid":"38509","date":"2027-01-23","name":"HAMBURG MAJOR AOS 2027 (WCW/ITC)","plz":"22457","city":"Hamburg","cancelled":1},{"tid":"41801","date":"2027-01-24","name":"AoS: Würfelhammer von Obersendling 10","plz":"81379","city":"München","slots":"30/24"},{"tid":"42004","date":"2027-01-30","name":"HSH Tabletop Brawl Vol1","plz":"13051","city":"Berlin","slots":"21/14"},{"tid":"42414","date":"2027-01-30","name":"32. Würfelgötter AoS Turnier","plz":"45894","city":"Gelsenkirchen","slots":"5/32"},{"tid":"41885","date":"2027-01-31","name":"AOS Sauerland Series 2027 Vol. 1","plz":"59821","city":"Arnsberg","slots":"55/40"},{"tid":"42297","date":"2027-02-06","name":"Würfelsturm im Werratal - 2027 Edition","plz":"37214","city":"Witzenhausen","slots":"1/18"},{"tid":"42224","date":"2027-02-06","name":"2. TBP Cup AOS","plz":"14473","city":"Potsdam","slots":"10/22"},{"tid":"42371","date":"2027-02-13","name":"34th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20"},{"tid":"42245","date":"2027-02-20","name":"Drachenfeuer 12","plz":"86733","city":"Alerheim","slots":"25/24"},{"tid":"42319","date":"2027-02-20","name":"17. AoS Eastside Clash","plz":"04315","city":"Leipzig","slots":"0/24"},{"tid":"42082","date":"2027-02-20","name":"Grand Alliance Baden II","plz":"79110","city":"Freiburg Im Breisgau","slots":"29/20"},{"tid":"42434","date":"2027-02-20","name":"10. Kölner Dom Gemetzel","plz":"50676","city":"Köln","slots":"0/24"},{"tid":"41742","date":"2027-02-27","name":"BAYERN MAJOR AOS 2027 (ITC/WCW)","plz":"93047","city":"Regensburg","slots":"52/50"},{"tid":"41900","date":"2027-02-27","name":"Excubito´s Spring Brawl","plz":"76149","city":"Karlsruhe-Nordstadt","slots":"31/24"},{"tid":"41158","date":"2027-03-05","name":"The Gargoyle Games (Age of Sigmar)","plz":"23554","city":"Lübeck","slots":"61/200"},{"tid":"42089","date":"2027-03-13","name":"6. Noris Cup AoS","plz":"91126","city":"Schwabach","slots":"11/18"},{"tid":"42189","date":"2027-03-20","name":"9. AOS Turnier der Tabletop Knights (2-Täger)","plz":"84489","city":"Burghausen","slots":"11/32"},{"tid":"38510","date":"2027-04-10","name":"LEIPZIG MAJOR AOS 2027 - Caggtus-LAN Messe Leipzig","plz":"04356","city":"Hamburg","slots":"18/48"},{"tid":"42372","date":"2027-04-10","name":"35th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20"},{"tid":"41645","date":"2027-04-17","name":"Baltic Bash Team Edition 3","plz":"18107","city":"Rostock","slots":"7/42"},{"tid":"41889","date":"2027-04-25","name":"AOS Sauerland Series 2027 Vol. 2","plz":"59821","city":"Arnsberg","slots":"6/40"},{"tid":"42241","date":"2027-05-01","name":"ExcubiCon 2027 - Age of Sigmar","plz":"76337","city":"Waldbronn","slots":"10/36"},{"tid":"41753","date":"2027-05-15","name":"GERMAN SUPER MAJOR AOS 2027 (ITC/WCW)","plz":"38120","city":"Braunschweig","slots":"14/64"},{"tid":"42323","date":"2027-05-15","name":"18. AoS Eastside Clash","plz":"04315","city":"Leipzig","slots":"0/24"},{"tid":"41326","date":"2027-05-22","name":"Wicked Dice Tournament 2027 | AoS","plz":"82269","city":"Geltendorf","slots":"130/80"},{"tid":"42373","date":"2027-06-12","name":"36th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20"},{"tid":"41770","date":"2027-06-19","name":"FRANKEN MAJOR AOS 2027 (WCW/ITC)","plz":"96117","city":"Memmelsdorf","slots":"26/50"},{"tid":"41940","date":"2027-07-03","name":"Age of Sigmar Cup Volume 1","plz":"42489","city":"Wülfrath","slots":"4/18"},{"tid":"41755","date":"2027-08-07","name":"KREFELD MAJOR AOS 2027 - WCW/ITC","plz":"47805","city":"Krefeld","slots":"11/48"},{"tid":"42374","date":"2027-08-14","name":"37th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20"},{"tid":"41767","date":"2027-09-18","name":"HESSEN MAJOR AOS 2027 (WCW/ITC)","plz":"36251","city":"Bad Hersfeld","slots":"21/48"},{"tid":"42050","date":"2027-09-18","name":"4. Dresdner Festspiele (in AoS)","plz":"01307","city":"Dresden","slots":"6/32"},{"tid":"41646","date":"2027-09-25","name":"Baltic Bash Team Edition 4","plz":"18107","city":"Rostock","slots":"3/42"},{"tid":"42270","date":"2027-09-25","name":"10. AOS Turnier der Tabletop Knights","plz":"84489","city":"Burghausen","slots":"2/50"},{"tid":"42431","date":"2027-09-25","name":"Hammers of Ortenau 7.0","plz":"77652","city":"Offenburg","slots":"0/30"},{"tid":"42375","date":"2027-10-09","name":"38th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20"},{"tid":"41892","date":"2027-10-17","name":"AOS Sauerland Series 2027 Vol. 3","plz":"59821","city":"Arnsberg","slots":"3/40"},{"tid":"42180","date":"2027-11-12","name":"Raccoon Rumble 2027: AOS | GW WM Qualifier","plz":"95030","city":"Hof","slots":"0/200"},{"tid":"41757","date":"2027-11-28","name":"LEIPZIG MAJOR TEAM AOS (WCW/ITC)","plz":"04435","city":"Schkeuditz","slots":"3/48"},{"tid":"42376","date":"2027-12-11","name":"39th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20"}];
+// Version der eingebauten Turnierliste: erhöhen, wenn die Liste aktualisiert wird. Die Datenbank merkt sich die Version,
+// damit ältere, noch offene App-Versionen und neue sich nicht gegenseitig die Turnierdaten überschreiben (Flackern).
+const SEED_VER = 3;
+const SEED = [{"tid":"41956","date":"2026-12-12","name":"N³ Cup V - Warhammer Age of Sigmar","plz":"90411","city":"Nürnberg","slots":"34/30","venue":"Vereinsräume des Nerd Nexus Nürnberg e.V.","street":"Andernacher Str. 37, 1. OG","start":"08:00","end":"20:00","fee":"25 €","total":30,"booked":30,"pre":4},{"tid":"41992","date":"2026-12-12","name":"Fumble Bowl VII -Age of Sigmar","plz":"53229","city":"Bonn","slots":"29/24","venue":"Dreizehn Linden","street":"Löwenburgstraße 39","start":"08:30","end":"19:30","fee":"40 €","total":24,"booked":22,"pre":7},{"tid":"39893","date":"2026-12-12","name":"33th Blue and White Wolves Games Clash","plz":"39108","city":"Magdeburg","slots":"16/20","venue":"Blue and White Wolves Games","street":"Otto-von Guericke-Straße 88","start":"08:30","end":"20:30","fee":"20 €","total":20,"booked":15,"pre":0,"reg":"closed"},{"tid":"41480","date":"2026-12-12","name":"34. Bedburger Scheunenrangeln","plz":"50181","city":"Bedburg","slots":"23/40","venue":"Clubräume der Bedburger Tabletop Freunde e.V.","street":"Meisenweg 1","start":"09:00","end":"20:00","fee":"25 €","total":40,"booked":12,"pre":11},{"tid":"41918","date":"2026-12-19","name":"Age of Oheim IX","plz":"97508","city":"Obereuerheim","slots":"34/30","venue":"SC Obereuerheim 1947 e.V.","street":"Am Gänswasen 1","start":"09:00","end":"19:30","fee":"20 € (Abendkasse: 25 €)","total":30,"booked":22,"pre":12},{"tid":"41221","date":"2026-12-20","name":"9. Würfelpech AoS-Hausturnier","plz":"06114","city":"Halle (Saale)","slots":"16/14","venue":"Würfelpech e.V. Vereinsheim","street":"Hardenbergstraße 23","start":"09:00","end":"19:30","fee":"5 € (Abendkasse: 10 €)","total":14,"booked":4,"pre":12},{"tid":"41872","date":"2026-12-27","name":"Wir helfen Kindern","plz":"89075","city":"Ulm","slots":"12/14","venue":"Hexenhaus","street":"Mähringer Weg .75","start":"09:30","end":"18:00","close":"2026-12-23 23:59","fee":"20 €","total":14,"booked":3,"pre":9},{"tid":"41717","date":"2027-01-06","name":"8. AOS Turnier der Tabletop Knights","plz":"84489","city":"Burghausen","slots":"20/30","venue":"JUZ Burghausen","street":"Unghauser Str 20a","start":"09:00","end":"19:00","fee":"20 €","total":30,"booked":6,"pre":14},{"tid":"41308","date":"2027-01-16","name":"6. AoS Hansecup (Lüneburg) a part of „The Gargoyle Games\"","plz":"21357","city":"Bardowick","slots":"17/18","venue":"Bewiker Hus","street":"Große Straße 16","start":"08:45","end":"19:45","fee":"25 €","total":18,"booked":0,"pre":17},{"tid":"42222","date":"2027-01-17","name":"Holoclash AoS Nr.2 / 2000pts Turnier","plz":"49835","city":"Wietmarschen","slots":"17/20","venue":"yvolve Nerd Store","street":"Raiffeisenstraße 8","start":"08:00","end":"20:15","fee":"25 €","total":20,"booked":0,"pre":17},{"tid":"41644","date":"2027-01-23","name":"Baltic Bash GT 4","plz":"18107","city":"Rostock","slots":"27/40","venue":"Mehrgenerationenhaus Lütten Klein","street":"Danziger Str. 45d","start":"08:00","end":"17:00","endDate":"2027-01-24","fee":"80 €","total":40,"booked":11,"pre":16},{"tid":"38509","date":"2027-01-23","name":"HAMBURG MAJOR AOS 2027 (WCW/ITC)","plz":"22457","city":"Hamburg","cancelled":1,"venue":"Julius Leber Schule","street":"Halstenbeker Str. 41","start":"08:45","end":"20:45","endDate":"2027-01-24","fee":"79 €"},{"tid":"41801","date":"2027-01-24","name":"AoS: Würfelhammer von Obersendling 10","plz":"81379","city":"München","slots":"30/24","venue":"Zamgwürfelt e.V.","street":"Hofmannstr. 54, 2te Etage","start":"08:30","end":"19:30","fee":"15 €","total":24,"booked":17,"pre":13},{"tid":"42004","date":"2027-01-30","name":"HSH Tabletop Brawl Vol1","plz":"13051","city":"Berlin","slots":"21/14","venue":"JFE Full House","street":"Ribnitzer Str. 30","start":"08:00","end":"20:00","fee":"20 € (Abendkasse: 25 €)","total":14,"booked":13,"pre":8},{"tid":"42414","date":"2027-01-30","name":"32. Würfelgötter AoS Turnier","plz":"45894","city":"Gelsenkirchen","slots":"5/32","venue":"Die Würfelgötter e.V.","street":"Rombergskamp 10","start":"09:00","end":"18:00","fee":"30 €","total":32,"booked":0,"pre":5},{"tid":"41885","date":"2027-01-31","name":"AOS Sauerland Series 2027 Vol. 1","plz":"59821","city":"Arnsberg","slots":"55/40","venue":"Caritasschule Mariannhill","street":"Mariannhillerweg 2","start":"08:00","end":"20:00","fee":"40 €","total":40,"booked":30,"pre":25},{"tid":"42297","date":"2027-02-06","name":"Würfelsturm im Werratal - 2027 Edition","plz":"37214","city":"Witzenhausen","slots":"1/18","venue":"Werleshausen","street":"Schulviertel 15","start":"09:00","end":"20:00","fee":"30 €","total":18,"booked":0,"pre":1},{"tid":"42224","date":"2027-02-06","name":"2. TBP Cup AOS","plz":"14473","city":"Potsdam","slots":"10/22","venue":"Freiland Potsdam","street":"Friedrich-Engels-Str. 22","start":"09:00","end":"20:30","fee":"25 € (Abendkasse: 30 €)","total":22,"booked":0,"pre":10},{"tid":"42371","date":"2027-02-13","name":"34th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20","venue":"Blue & White Wolves Games","street":"Otto-von-Guericke-Str. 88","start":"10:00","end":"20:00","fee":"20 € (Abendkasse: 23 €)","total":20,"booked":0,"pre":0,"regOpen":"2026-12-12 10:00"},{"tid":"42245","date":"2027-02-20","name":"Drachenfeuer 12","plz":"86733","city":"Alerheim","slots":"25/24","venue":"Alerheim Schützenheim","street":"Raiffeisenstraße 10","start":"08:45","end":"19:45","fee":"28 €","total":24,"booked":7,"pre":18},{"tid":"42319","date":"2027-02-20","name":"17. AoS Eastside Clash","plz":"04315","city":"Leipzig","slots":"0/24","venue":"Tabletop Sachsen e.V.","street":"Konstantinstraße 13 (Eingang über Lutherstraße 13)","start":"09:00","end":"20:00","fee":"20 € (Abendkasse: 25 €)","total":24,"booked":0,"pre":0,"reg":"manual"},{"tid":"42082","date":"2027-02-20","name":"Grand Alliance Baden II","plz":"79110","city":"Freiburg Im Breisgau","slots":"29/20","venue":"Haus der Begegnung Freiburg-Landwasser e.V.","street":"Habichtweg 48","start":"09:00","end":"20:00","fee":"20 €","total":20,"booked":20,"pre":9},{"tid":"42434","date":"2027-02-20","name":"10. Kölner Dom Gemetzel","plz":"50676","city":"Köln","slots":"0/24","venue":"Top Tables Köln","street":"Sternengasse 1b","start":"10:00","end":"22:00","fee":"20 €","total":24,"booked":0,"pre":0},{"tid":"41742","date":"2027-02-27","name":"BAYERN MAJOR AOS 2027 (ITC/WCW)","plz":"93047","city":"Regensburg","slots":"52/50","venue":"Kongress- und Kulturzentrum Kolpinghaus Regensburg","street":"Adolph-Kolping-Straße 1","start":"08:00","end":"18:00","endDate":"2027-02-28","fee":"95 €","total":50,"booked":11,"pre":41},{"tid":"41900","date":"2027-02-27","name":"Excubito´s Spring Brawl","plz":"76149","city":"Karlsruhe-Nordstadt","slots":"31/24","venue":"NCO-Club","street":"Delawarestraße 21","start":"08:30","end":"20:30","fee":"15 €","total":24,"booked":24,"pre":7},{"tid":"41158","date":"2027-03-05","name":"The Gargoyle Games (Age of Sigmar)","plz":"23554","city":"Lübeck","slots":"61/200","venue":"Kulturwerft Gollan","street":"Einsiedelstraße 6","start":"16:00","end":"18:00","endDate":"2027-03-07","fee":"185 €","total":200,"booked":16,"pre":46},{"tid":"42089","date":"2027-03-13","name":"6. Noris Cup AoS","plz":"91126","city":"Schwabach","slots":"11/18","venue":"Haus der Gemeinde","street":"Am Wasserschloß 5","start":"08:30","end":"20:00","fee":"30 €","total":18,"booked":1,"pre":10},{"tid":"42189","date":"2027-03-20","name":"9. AOS Turnier der Tabletop Knights (2-Täger)","plz":"84489","city":"Burghausen","slots":"11/32","venue":"JUZ Burghausen","street":"Unghauser Str 20a","start":"09:00","end":"19:00","endDate":"2027-03-21","fee":"40 €","total":32,"booked":2,"pre":9},{"tid":"38510","date":"2027-04-10","name":"LEIPZIG MAJOR AOS 2027 - Caggtus-LAN Messe Leipzig","plz":"04356","city":"Leipzig","slots":"18/48","venue":"Messe Leipzig","street":"Messe Allee 1","start":"08:45","end":"18:30","endDate":"2027-04-11","fee":"89 €","total":48,"booked":4,"pre":14},{"tid":"42372","date":"2027-04-10","name":"35th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20","venue":"Blue & White Wolves Games","street":"Otto-von-Guericke-Str. 88","start":"10:00","end":"20:00","fee":"20 € (Abendkasse: 23 €)","total":20,"booked":0,"pre":0,"regOpen":"2027-02-13 10:00"},{"tid":"41645","date":"2027-04-17","name":"Baltic Bash Team Edition 3","plz":"18107","city":"Rostock","slots":"7/42","venue":"Mehrgenerationenhaus Lütten Klein","street":"Danziger Str. 45d","start":"08:00","end":"17:00","endDate":"2027-04-18","fee":"180 €","mode":"Team (3 Spieler je Team)","total":42,"booked":2,"pre":5},{"tid":"41889","date":"2027-04-25","name":"AOS Sauerland Series 2027 Vol. 2","plz":"59821","city":"Arnsberg","slots":"6/40","venue":"Caritasschule Mariannhill","street":"Mariannhillerweg 2","start":"08:00","end":"20:00","fee":"40 €","total":40,"booked":0,"pre":6},{"tid":"42241","date":"2027-05-01","name":"ExcubiCon 2027 - Age of Sigmar","plz":"76337","city":"Waldbronn","slots":"10/36","venue":"Eisporthalle Waldbronn","street":"Ermlis-Allee 1","start":"08:30","end":"20:00","endDate":"2027-05-02","fee":"65 €","total":36,"booked":3,"pre":7},{"tid":"41753","date":"2027-05-15","name":"GERMAN SUPER MAJOR AOS 2027 (ITC/WCW)","plz":"38120","city":"Braunschweig","slots":"14/64","venue":"MEC Millenium Event Center","street":"Madamenweg 77","start":"08:00","end":"18:00","endDate":"2027-05-16","fee":"89 €","total":64,"booked":0,"pre":14},{"tid":"42323","date":"2027-05-15","name":"18. AoS Eastside Clash","plz":"04315","city":"Leipzig","slots":"0/24","venue":"Tabletop Sachsen e.V.","street":"Konstantinstraße 13 (Eingang über Lutherstraße 13)","start":"09:00","end":"20:00","fee":"20 € (Abendkasse: 25 €)","total":24,"booked":0,"pre":0,"reg":"manual"},{"tid":"41326","date":"2027-05-22","name":"Wicked Dice Tournament 2027 | AoS","plz":"82269","city":"Geltendorf","slots":"130/80","venue":"Schloss Kaltenberg","street":"Schlossstraße 10","start":"08:00","end":"17:30","endDate":"2027-05-23","fee":"keine","total":80,"booked":79,"pre":51},{"tid":"42373","date":"2027-06-12","name":"36th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20","venue":"Blue & White Wolves Games","street":"Otto-von-Guericke-Str. 88","start":"10:00","end":"20:00","fee":"20 € (Abendkasse: 23 €)","total":20,"booked":0,"pre":0,"regOpen":"2027-04-10 10:00"},{"tid":"41770","date":"2027-06-19","name":"FRANKEN MAJOR AOS 2027 (WCW/ITC)","plz":"96117","city":"Memmelsdorf","slots":"26/50","venue":"Seehofhalle Memmelsdorf","street":"Pödeldorfer Str. 20A","start":"08:00","end":"18:00","endDate":"2027-06-20","fee":"79 €","total":50,"booked":0,"pre":26},{"tid":"41940","date":"2027-07-03","name":"Age of Sigmar Cup Volume 1","plz":"42489","city":"Wülfrath","slots":"4/18","venue":"Pinselschwert","street":"Wilhelmstr. 110","start":"09:00","end":"19:00","endDate":"2027-07-04","close":"2027-07-02 00:00","fee":"45 €","final":"Mit Bezahlung und Armeeliste","total":18,"booked":0,"pre":4},{"tid":"41755","date":"2027-08-07","name":"KREFELD MAJOR AOS 2027 - WCW/ITC","plz":"47805","city":"Krefeld","slots":"11/48","venue":"VISAAL Eventlocation","street":"Obergath 154","start":"08:00","end":"18:00","endDate":"2027-08-08","fee":"119 €","total":48,"booked":0,"pre":11},{"tid":"42374","date":"2027-08-14","name":"37th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20","venue":"Blue & White Wolves Games","street":"Otto-von-Guericke-Str. 88","start":"10:00","end":"20:00","fee":"20 € (Abendkasse: 23 €)","total":20,"booked":0,"pre":0,"regOpen":"2027-06-12 10:00"},{"tid":"41767","date":"2027-09-18","name":"HESSEN MAJOR AOS 2027 (WCW/ITC)","plz":"36251","city":"Bad Hersfeld","slots":"21/48","venue":"Schilde-Halle Bad Hersfeld","street":"Benno-Schilde-Platz 4","start":"08:00","end":"18:00","endDate":"2027-09-19","fee":"115 €","total":48,"booked":0,"pre":21},{"tid":"42050","date":"2027-09-18","name":"4. Dresdner Festspiele (in AoS)","plz":"01307","city":"Dresden","slots":"6/32","venue":"Studentenclub Bärenzwinger","street":"Brühlscher Garten 1","start":"09:00","end":"18:00","endDate":"2027-09-19","fee":"60 €","total":32,"booked":0,"pre":6},{"tid":"41646","date":"2027-09-25","name":"Baltic Bash Team Edition 4","plz":"18107","city":"Rostock","slots":"3/42","venue":"Mehrgenerationenhaus Lütten Klein","street":"Danziger Str. 45d","start":"08:00","end":"17:00","endDate":"2027-09-26","fee":"180 €","mode":"Team (3 Spieler je Team)","total":42,"booked":0,"pre":3},{"tid":"42270","date":"2027-09-25","name":"10. AOS Turnier der Tabletop Knights","plz":"84489","city":"Burghausen","slots":"2/50","venue":"JUZ Burghausen","street":"Unghauser Str 20a","start":"09:00","end":"19:00","fee":"20 €","total":50,"booked":0,"pre":2},{"tid":"42431","date":"2027-09-25","name":"Hammers of Ortenau 7.0","plz":"77652","city":"Offenburg","slots":"0/30","venue":"Stadtteil- und Familienzentrum am Mühlbach","street":"Vogesenstraße 14","start":"09:00","end":"20:00","close":"2027-09-18 20:00","fee":"25 €","total":30,"booked":0,"pre":0},{"tid":"42375","date":"2027-10-09","name":"38th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20","venue":"Blue & White Wolves Games","street":"Otto-von-Guericke-Str. 88","start":"10:00","end":"20:00","fee":"20 € (Abendkasse: 23 €)","total":20,"booked":0,"pre":0,"regOpen":"2027-08-14 10:00"},{"tid":"41892","date":"2027-10-17","name":"AOS Sauerland Series 2027 Vol. 3","plz":"59821","city":"Arnsberg","slots":"3/40","venue":"Caritasschule Mariannhill","street":"Mariannhillerweg 2","start":"08:00","end":"20:00","fee":"40 €","total":40,"booked":0,"pre":3},{"tid":"42180","date":"2027-11-12","name":"Raccoon Rumble 2027: AOS | GW WM Qualifier","plz":"95030","city":"Hof","slots":"0/200","venue":"Freiheitshalle Hof","street":"Kulmbacher Str. 4","start":"15:30","end":"17:30","endDate":"2027-11-14","fee":"keine","total":200,"booked":0,"pre":0,"reg":"manual"},{"tid":"41757","date":"2027-11-28","name":"LEIPZIG MAJOR TEAM AOS (WCW/ITC)","plz":"04435","city":"Schkeuditz","slots":"3/48","venue":"GloGlobana Messe & Event Campusbana","street":"Münchener Ring 2","start":"08:00","end":"18:00","endDate":"2027-11-29","fee":"269 €","mode":"Team (3 Spieler je Team)","total":48,"booked":0,"pre":3},{"tid":"42376","date":"2027-12-11","name":"39th Blue and White Wolves Games Clash","plz":"39104","city":"Magdeburg","slots":"0/20","venue":"Blue & White Wolves Games","street":"Otto-von-Guericke-Str. 88","start":"10:00","end":"20:00","fee":"20 € (Abendkasse: 23 €)","total":20,"booked":0,"pre":0,"regOpen":"2027-10-09 10:00"}];
 const FACTIONS = ["Stormcast Eternals", "Cities of Sigmar", "Daughters of Khaine", "Fyreslayers", "Idoneth Deepkin", "Kharadron Overlords", "Lumineth Realm-lords", "Seraphon", "Sylvaneth",
   "Blades of Khorne", "Disciples of Tzeentch", "Hedonites of Slaanesh", "Maggotkin of Nurgle", "Skaven", "Slaves to Darkness", "Helsmiths of Hashut",
   "Flesh-eater Courts", "Nighthaunt", "Ossiarch Bonereapers", "Soulblight Gravelords",
@@ -52,7 +55,10 @@ const fmtLong = s => { const d = dOf(s); return WD[d.getDay()] + ", " + pad(d.ge
 const prefs = (() => { try { return Object.assign({ hideCancelled: true }, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) { return { hideCancelled: true }; } })();
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
 let state = CLOUD ? null : load();
-function defaultState(){ return { players: [], tournaments: [], votes: {}, cal: {} }; }
+function defaultState(){ return { players: [], tournaments: [], votes: {}, cal: {}, teamReg: {} }; }
+// Team-Anmeldung von TTTB pro Turnier: "" (nichts) / "plan" (wollen uns anmelden) / "reg" (angemeldet)
+const TEAMREG = { plan: "TTTB will sich anmelden", reg: "TTTB angemeldet" };
+const teamReg = t => ((state && state.teamReg) || {})[t.id] || "";
 function load(){
   let s = null; try { s = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
   s = Object.assign(defaultState(), s || {});
@@ -61,6 +67,8 @@ function load(){
 }
 // neue Turniere aus der mitgelieferten Liste ergänzen, bekannte (gleiche T³-ID) aktualisieren
 function mergeSeed(s){
+  if ((s.seedVer || 0) > SEED_VER) return;   // die Datenbank hat schon eine neuere Liste
+  s.seedVer = SEED_VER;
   SEED.forEach(x => {
     const t = s.tournaments.find(y => y.tid === x.tid);
     if (!t) s.tournaments.push(Object.assign({ id: "t3_" + x.tid, src: "t3" }, x));
@@ -116,6 +124,31 @@ function setVote(tid, pid, st){
   mutate(s => { s.votes[tid] = s.votes[tid] || {}; if (!st || s.votes[tid][pid] === st) delete s.votes[tid][pid]; else s.votes[tid][pid] = st; });
 }
 const tUrl = t => t.url || (t.tid ? T3 + t.tid : "");
+// Plätze: belegt (bezahlt), vorgemerkt (angemeldet, noch nicht bezahlt), frei
+function placeInfo(t){
+  if (t.total){ const b = t.booked || 0, p = t.pre || 0; return { b: b, p: p, n: t.total, free: Math.max(0, t.total - b), full: b >= t.total, over: b + p >= t.total }; }
+  const m = /^(\d+)\/(\d+)$/.exec(t.slots || ""); return m ? { b: null, p: null, sum: +m[1], n: +m[2], full: +m[1] >= +m[2] } : null;
+}
+const fmtDT = s => { if (!s) return ""; const [d, tm] = s.split(" "); const x = dOf(d); return pad(x.getDate()) + "." + pad(x.getMonth() + 1) + "." + (tm ? " " + tm : ""); };
+// Anmeldestatus: geschlossen / noch nicht offen / offen bis …
+function regInfo(t){
+  if (t.cancelled) return null;
+  const now = new Date(), at = x => new Date(x.replace(" ", "T") + ":00");
+  if (t.reg === "closed" || (t.close && at(t.close) < now)) return { k: "closed", txt: "Anmeldung geschlossen" };
+  if (t.reg === "manual") return { k: "wait", txt: "Anmeldung noch nicht offen", long: "Wird vom Veranstalter von Hand eröffnet" };
+  if (t.regOpen && at(t.regOpen) > now) return { k: "wait", txt: "Anmeldung ab " + fmtDT(t.regOpen), long: "Startet am " + fmtDT(t.regOpen) + " Uhr" };
+  if (t.close) return { k: "open", txt: "Anmeldung bis " + fmtDT(t.close), long: "Offen bis " + fmtDT(t.close) + " Uhr" };
+  return { k: "open", txt: "", long: "Offen" };
+}
+const daysLeft = s => Math.ceil((new Date(s.replace(" ", "T") + ":00") - new Date()) / 86400000);
+function placesHtml(t, big){
+  const pi = placeInfo(t); if (!pi) return "";
+  if (pi.b == null) return '<span class="slots' + (pi.full ? " full" : "") + '" title="Anmeldungen / Plätze">' + pi.sum + '/' + pi.n + (pi.full ? ' · voll' : '') + '</span>';
+  const w = x => Math.min(100, Math.round(x / pi.n * 100));
+  const bar = '<span class="pbar" title="' + pi.b + ' belegt · ' + pi.p + ' vorgemerkt · ' + pi.free + ' frei (von ' + pi.n + ')"><i class="pb-b" style="width:' + w(pi.b) + '%"></i><i class="pb-p" style="width:' + Math.min(100 - w(pi.b), w(pi.p)) + '%"></i></span>';
+  if (!big) return bar + '<span class="pnum"><b>' + pi.b + '</b>/' + pi.n + (pi.p ? ' <em>+' + pi.p + '</em>' : '') + (pi.full ? ' · <span class="bad">voll</span>' : '') + '</span>';
+  return '<div class="pbig">' + bar + '<div class="pleg"><span class="lb"><i></i>' + pi.b + ' belegt</span><span class="lp"><i></i>' + pi.p + ' vorgemerkt</span><span class="lf"><i></i>' + pi.free + ' frei</span><span class="mut">von ' + pi.n + ' Plätzen</span></div></div>';
+}
 const slotInfo = t => { const m = /^(\d+)\/(\d+)$/.exec(t.slots || ""); return m ? { a: +m[1], b: +m[2], full: +m[1] >= +m[2] } : null; };
 const nearBerlin = t => /^1[0-6]/.test(t.plz || "");
 
@@ -138,7 +171,7 @@ function renderMain(){
   const up = all.filter(t => t.date >= td), past = all.filter(t => t.date < td);
   const yesAny = up.filter(t => tally(t).yes.length);
   let h = '<section class="hero">' +
-    '<div><h1>Turniere</h1><p class="lead">Age of Sigmar · ' + up.length + ' anstehende Termine' + (yesAny.length ? ' · <b>' + yesAny.length + '</b> mit Zusagen' : '') + '</p></div>' +
+    '<div><h1>Turniere<a class="h1-link" href="https://www.tabletopturniere.de/overview?gid=142" target="_blank" rel="noopener" title="Alle Age-of-Sigmar-Turniere auf tabletopturniere.de">tabletopturniere.de ' + ICO.ext + '</a></h1><p class="lead">Age of Sigmar · ' + up.length + ' anstehende Termine' + (yesAny.length ? ' · <b>' + yesAny.length + '</b> mit Zusagen' : '') + '</p></div>' +
     '<div class="filters">' +
       ['fCancel|hideCancelled|Abgesagte ausblenden', 'fYes|onlyYes|Nur mit Zusagen', 'fNear|onlyNear|Nur Berlin & Umgebung'].map(x => { const [id, k, l] = x.split("|");
         return '<label class="fchip' + (prefs[k] ? " on" : "") + '"><input type="checkbox" id="' + id + '"' + (prefs[k] ? " checked" : "") + '><span class="fbox">' + ICO.yes + '</span>' + esc(l) + '</label>'; }).join("") +
@@ -170,9 +203,12 @@ function rowHtml(t, me, isPast){
       '<button type="button" class="vb vb-' + k + (mv.st === k ? (mv.src === "cal" ? " on cal" : " on") : "") + '" data-vote="' + k + '" data-t="' + t.id + '" title="' + ST[k] + (mv.st === k && mv.src === "cal" ? " – aus deinem Kalender, klicken zum Bestätigen" : "") + '">' + ICO[k] + '</button>').join("") + '</div>' : '<div class="vote"></div>';
   let h = '<div class="trow' + (t.cancelled ? " cancelled" : "") + (tl.yes.length ? " has-yes" : "") + (open ? " open" : "") + '" data-row="' + t.id + '">' +
     '<div class="t-date"><b>' + fmtDay(t.date).slice(3) + '</b><span>' + fmtDay(t.date).slice(0, 2) + '</span></div>' +
-    '<div class="t-main"><div class="t-name">' + esc(t.name) + (url ? ' <a class="t-ext" href="' + esc(url) + '" target="_blank" rel="noopener" title="Auf tabletopturniere.de öffnen">' + ICO.ext + '</a>' : '') + '</div>' +
+    '<div class="t-main"><div class="t-name">' + (teamReg(t) ? '<span class="treg treg-' + teamReg(t) + '" title="' + TEAMREG[teamReg(t)] + '">' + (teamReg(t) === "reg" ? ICO.yes + 'angemeldet' : 'geplant') + '</span>' : '') + esc(t.name) + (url ? ' <a class="t-ext" href="' + esc(url) + '" target="_blank" rel="noopener" title="Auf tabletopturniere.de öffnen">' + ICO.ext + '</a>' : '') + '</div>' +
       '<div class="t-meta"><button type="button" class="t-loc" data-map="' + t.id + '" title="Auf der Karte zeigen">' + ICO.pin + ' ' + esc((t.plz ? t.plz + " " : "") + (t.city || "")) + (t.geo ? ' <span class="km">· ' + kmFromBerlin(t.geo) + ' km</span>' : '') + '</button>' + (nearBerlin(t) ? ' <span class="tag near">nah</span>' : '') +
-      (t.cancelled ? ' <span class="tag bad">abgesagt</span>' : si ? ' <span class="slots' + (si.full ? " full" : "") + '" title="Anmeldungen / Plätze">' + si.a + '/' + si.b + (si.full ? ' · voll' : '') + '</span>' : '') +
+      (t.start ? ' <span class="ttime">' + t.start + (t.end ? '–' + t.end : '') + '</span>' : '') + (t.endDate ? ' <span class="tag">' + (Math.round((dOf(t.endDate) - dOf(t.date)) / 86400000) + 1) + ' Tage</span>' : '') +
+      (t.cancelled ? ' <span class="tag bad">abgesagt</span>' : ' ' + placesHtml(t)) +
+      ((ri => !ri ? '' : ri.k === "closed" ? ' <span class="tag bad">Anmeldung geschlossen</span>' : ri.k === "wait" ? ' <span class="tag soon" title="' + esc(ri.long) + '">' + esc(ri.txt) + '</span>' :
+        (t.close && daysLeft(t.close) <= 21 ? ' <span class="tag warn" title="Anmeldeschluss ' + fmtDT(t.close) + '">' + esc(ri.txt) + '</span>' : ''))(regInfo(t))) +
       (t.src !== "t3" ? ' <span class="tag">eigener Termin</span>' : '') + '</div></div>' +
     '<button type="button" class="t-team" data-team="' + t.id + '" aria-expanded="' + open + '">' +
       '<span class="cnt c-yes">' + ICO.yes + tl.yes.length + '</span><span class="cnt c-maybe">' + ICO.maybe + tl.maybe.length + '</span><span class="cnt c-no">' + ICO.no + tl.no.length + '</span>' +
@@ -185,7 +221,21 @@ function detailHtml(t, me, isPast){
   const grp = (k, lbl) => tl[k].length ? '<div class="dgrp d-' + k + '"><h4>' + lbl + ' · ' + tl[k].length + '</h4>' + tl[k].map(x =>
     '<div class="dp">' + avatar(x.p, "sm") + '<span class="dn">' + esc(x.p.name) + '</span><span class="ds">' + esc(srcLabel(x.v)) + '</span>' +
     '</div>').join("") + '</div>' : '';
-  return '<div class="tdetail" data-detail="' + t.id + '"><div class="dgrid">' + grp("yes", "Ja") + grp("maybe", "Vielleicht") + grp("no", "Nein") + grp("open", "Noch offen") + '</div>' +
+  const info = [];
+  const when = fmtLong(t.date) + (t.start ? ', ' + t.start + ' Uhr' : '') + (t.endDate ? ' – ' + fmtLong(t.endDate) : '') + (t.end ? (t.endDate ? ', ' : ' – ') + t.end + ' Uhr' : '');
+  info.push(['Zeit', esc(when)]);
+  info.push(['Ort', '<button type="button" class="t-loc big" data-map="' + t.id + '">' + ICO.pin + '<span>' + (t.venue ? '<b>' + esc(t.venue) + '</b><br>' : '') + (t.street ? esc(t.street) + '<br>' : '') + esc(((t.plz || "") + " " + (t.city || "")).trim()) + '</span></button>']);
+  if (!t.cancelled && placeInfo(t)) info.push(['Plätze', placesHtml(t, true)]);
+  const ri = regInfo(t);
+  if (ri) info.push(['Anmeldung', ri.k === "closed" ? '<span class="bad">Geschlossen</span>' : ri.k === "wait" ? '<span class="soonc">' + esc(ri.long) + '</span>' : 'Offen']);
+  if (t.close) info.push(['Anmeldeschluss', esc(fmtDT(t.close)) + ' Uhr' + (daysLeft(t.close) >= 0 ? ' <span class="mut">(noch ' + daysLeft(t.close) + ' Tag' + (daysLeft(t.close) === 1 ? '' : 'e') + ')</span>' : ' <span class="bad">(vorbei)</span>')]);
+  if (t.fee) info.push(['Startgebühr', esc(t.fee)]);
+  info.push(['Modus', esc(t.mode || "Einzelspieler") + (t.final ? ' · ' + esc(t.final) : '')]);
+  info.unshift(['Team TTTB', '<select class="tregsel" data-treg="' + t.id + '"' + (getMe() ? '' : ' disabled title="Zum Ändern oben rechts anmelden"') + '>' +
+    [["", "– nicht angemeldet –"], ["plan", "Wir wollen uns anmelden"], ["reg", "Wir sind angemeldet"]].map(o => '<option value="' + o[0] + '"' + (teamReg(t) === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select>']);
+  const infoHtml = '<div class="tinfo">' + info.map(x => '<div class="ti"><span class="til">' + x[0] + '</span><span class="tiv">' + x[1] + '</span></div>').join("") +
+    (tUrl(t) ? '<div class="ti"><span class="til"></span><span class="tiv"><a href="' + esc(tUrl(t)) + '" target="_blank" rel="noopener">Turnierseite auf tabletopturniere.de ' + ICO.ext + '</a></span></div>' : '') + '</div>';
+  return '<div class="tdetail" data-detail="' + t.id + '">' + infoHtml + '<div class="dgrid">' + grp("yes", "Ja") + grp("maybe", "Vielleicht") + grp("no", "Nein") + grp("open", "Noch offen") + '</div>' +
     '<p class="dhint">' + fmtLong(t.date) + '. „Aus dem Kalender“ wird automatisch übernommen, eine eigene Abstimmung überschreibt es. Ein zweiter Klick auf die eigene Auswahl nimmt sie zurück.</p></div>';
 }
 // Tooltip beim Drüberfahren (Desktop)
@@ -207,17 +257,23 @@ function kmFromBerlin(g){
 }
 // Koordinaten zur PLZ über OpenStreetMap (Nominatim); einmal gefunden, werden sie am Turnier gespeichert
 async function geocode(t){
-  if (t.geo) return t.geo;
+  const key = [t.street, t.plz, t.city].join("|");
+  if (t.geo && (t.geoQ === key || (!t.street && !t.geoQ))) return t.geo;
   const base = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&accept-language=de";
   const tries = [];
+  if (t.street && t.plz) tries.push(base + "&street=" + encodeURIComponent(cleanStreet(t.street)) + "&postalcode=" + encodeURIComponent(t.plz));
   if (t.plz) tries.push(base + "&postalcode=" + encodeURIComponent(t.plz));
   if (t.city) tries.push(base + "&q=" + encodeURIComponent(((t.plz || "") + " " + t.city).trim()));
   for (const u of tries){
     try { const j = await (await fetch(u, { headers: { Accept: "application/json" } })).json();
-      if (j && j[0]){ const g = [+(+j[0].lat).toFixed(5), +(+j[0].lon).toFixed(5)]; const id = t.id; mutate(s => { const x = s.tournaments.find(y => y.id === id); if (x) x.geo = g; }); return g; } } catch (e) {}
+      if (j && j[0]){ const g = [+(+j[0].lat).toFixed(5), +(+j[0].lon).toFixed(5)]; const id = t.id; mutate(s => { const x = s.tournaments.find(y => y.id === id); if (x){ x.geo = g; x.geoQ = key; } }); return g; } } catch (e) {}
   }
   return null;
 }
+// Straße für Navigation/Suche säubern: Zusätze wie „(Eingang …)“, „, 1. OG“ weg, „.75“ → „75“
+const cleanStreet = st => String(st || "").split(" · ")[0].replace(/\(.*?\)/g, "").replace(/,.*$/, "").replace(/\s\.(\d)/, " $1").replace(/\s+/g, " ").trim();
+// genaue Zieladresse für Google Maps (Route/Suche): Straße, PLZ Ort – ohne Straße nur PLZ Ort
+const navAddr = t => [cleanStreet(t.street), ((t.plz || "") + " " + (t.city || "")).trim()].filter(Boolean).join(", ") + ", Deutschland";
 let leafletP = null;
 function loadLeaflet(){
   if (window.L) return Promise.resolve(window.L);
@@ -235,7 +291,7 @@ let mapObj = null;
 function closeModal(){ const m = document.getElementById("modal"); m.hidden = true; if (mapObj){ mapObj.remove(); mapObj = null; } document.getElementById("modalBox").innerHTML = ""; }
 async function openMap(tid){
   const t = state.tournaments.find(x => x.id === tid); if (!t) return;
-  const addr = ((t.plz || "") + " " + (t.city || "")).trim(), q = encodeURIComponent(addr + ", Deutschland"), url = tUrl(t);
+  const addr = [t.venue, t.street, ((t.plz || "") + " " + (t.city || "")).trim()].filter(Boolean).join(", "), q = encodeURIComponent(navAddr(t)), url = tUrl(t);
   const box = document.getElementById("modalBox"), m = document.getElementById("modal");
   box.innerHTML = '<div class="mb-h"><div><h3>' + esc(t.name) + '</h3><div class="mb-sub">' + fmtLong(t.date) + ' · ' + ICO.pin + ' ' + esc(addr) + '<span id="mapKm"></span></div></div><button type="button" class="ib" data-close title="Schließen">' + ICO.x + '</button></div>' +
     '<div class="mapbox" id="mapBox"><div class="map-msg">Karte wird geladen …</div></div>' +
@@ -435,27 +491,14 @@ function renderManage(){
     '<datalist id="facList">' + FACTIONS.map(f => '<option value="' + esc(f) + '">').join("") + '</datalist>' +
     '<button type="button" class="btn" id="addPlayer">' + ICO.plus + ' Spieler:in hinzufügen</button></div>';
   const own = state.tournaments.filter(t => t.src !== "t3").sort((a, b) => a.date.localeCompare(b.date));
-  h += '<div class="card"><h3>Turniere</h3><p class="mut">Die Liste von tabletopturniere.de ist eingebaut (Stand ' + SEED_AT + ').</p>' +
+  h += '<div class="card"><h3>Turniere</h3><p class="mut">Die Turniere von tabletopturniere.de sind eingebaut (Stand ' + SEED_AT + '). Fehlt ein Termin, hier selbst eintragen.</p>' +
     '<h4>Eigenen Termin hinzufügen</h4><div class="row"><label>Datum<input type="date" id="ntDate"></label><label class="grow">Name<input type="text" id="ntName"></label></div>' +
     '<div class="row"><label class="grow">Ort<input type="text" id="ntCity" placeholder="z. B. 10115 Berlin"></label><label class="grow">Link<input type="text" id="ntUrl" placeholder="optional"></label><button type="button" class="btn" id="ntAdd">' + ICO.plus + ' Hinzufügen</button></div>' +
     (own.length ? own.map(t => '<div class="mini"><b>' + fmtDay(t.date) + '</b><span>' + esc(t.name) + '</span><span class="mut">' + esc(t.city || "") + '</span><button type="button" class="ib" data-tdel="' + t.id + '" title="Löschen">' + ICO.x + '</button></div>').join("") : '') +
-    '<h4>Liste aktualisieren</h4><p class="mut">Auf <a href="https://www.tabletopturniere.de/overview?gid=142" target="_blank" rel="noopener">tabletopturniere.de</a> die Tabelle markieren, kopieren und hier einfügen. Neue Turniere kommen dazu, bekannte werden aktualisiert.</p>' +
-    '<textarea id="pasteT3" rows="4" placeholder="12.12.26	N³ Cup V - Warhammer Age of Sigmar	90411 Nürnberg	34/30"></textarea><button type="button" class="btn" id="pasteGo">Einlesen</button><span class="mut" id="pasteMsg"></span>' +
     '</div>';
   h += '<div class="card"><h3>Daten</h3><p class="mut">' + (CLOUD ? 'Gespeichert in der Team-Datenbank (Firebase), jeden Tag wird automatisch eine Sicherung angelegt. Export als zusätzliche Sicherung.' : 'Ohne Firebase liegt alles nur in diesem Browser. Zum Sichern oder Weitergeben exportieren und auf dem anderen Gerät importieren.') + '</p>' +
     '<div class="row"><button type="button" class="btn" id="expBtn">Exportieren</button><label class="btn">Importieren<input type="file" accept="application/json,.json" id="impFile" hidden></label></div></div>';
   return h + '</div>';
-}
-// Kopierte T³-Tabelle einlesen: Zeilen "TT.MM.JJ <Tab> Name <Tab> PLZ Ort <Tab> x/y | abgesagt"
-function parseT3(txt){
-  const out = [];
-  String(txt || "").split(/\r?\n/).forEach(line => {
-    const m = /^\s*(\d{2})\.(\d{2})\.(\d{2,4})\s+(.+?)\s+(\d{5})\s+(.+?)\s+(\d+\/\d+|abgesagt)\s*$/.exec(line.replace(/\t/g, "  "));
-    if (!m) return;
-    const y = m[3].length === 2 ? "20" + m[3] : m[3];
-    out.push({ date: y + "-" + m[2] + "-" + m[1], name: m[4].trim(), plz: m[5], city: m[6].trim(), slots: m[7] === "abgesagt" ? "" : m[7], cancelled: m[7] === "abgesagt" });
-  });
-  return out;
 }
 
 // ---------- Rendern & Routing ----------
@@ -511,18 +554,6 @@ document.addEventListener("click", e => {
     return;
   }
   if ((b = g("[data-tdel]"))){ if (!confirm("Termin löschen?")) return; const id = b.dataset.tdel; mutate(s => { s.tournaments = s.tournaments.filter(x => x.id !== id); delete s.votes[id]; }); return; }
-  if (g("#pasteGo")){
-    const rows = parseT3(document.getElementById("pasteT3").value);
-    if (!rows.length){ document.getElementById("pasteMsg").textContent = " Keine Turnierzeilen erkannt."; return; }
-    let nw = 0, up = 0;
-    mutate(s => { rows.forEach(r => {
-      const t = s.tournaments.find(x => x.date === r.date && x.name.toLowerCase() === r.name.toLowerCase());
-      if (t){ Object.assign(t, { plz: r.plz, city: r.city, slots: r.slots }); if (r.cancelled) t.cancelled = 1; else delete t.cancelled; up++; }
-      else { s.tournaments.push(Object.assign({ id: uid("t"), src: "paste" }, r, { cancelled: r.cancelled ? 1 : undefined })); nw++; }
-    }); });
-    setTimeout(() => { const m = document.getElementById("pasteMsg"); if (m) m.textContent = " " + nw + " neu, " + up + " aktualisiert."; }, 0);
-    return;
-  }
   if (g("#expBtn")){
     const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "ttb-turnierplaner-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
@@ -532,6 +563,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "fCancel" || t.id === "fYes" || t.id === "fNear"){ const k = { fCancel: "hideCancelled", fYes: "onlyYes", fNear: "onlyNear" }[t.id]; prefs[k] = t.checked; savePrefs(); render(); return; }
+  if (t.dataset && t.dataset.treg !== undefined && t.matches("select")){ if (!getMe()) return; const id = t.dataset.treg, v = t.value; mutate(s => { s.teamReg = s.teamReg || {}; if (v) s.teamReg[id] = v; else delete s.teamReg[id]; }); return; }
   if (t.id === "calWho"){ CALS.who = t.value; render(); return; }
   if (t.dataset.pf){ const id = t.closest("[data-pid]").dataset.pid; mutate(s => { s.players.find(x => x.id === id)[t.dataset.pf] = t.value.trim(); }); return; }
   if (t.hasAttribute("data-avatar") && t.files[0]){
@@ -558,8 +590,17 @@ document.addEventListener("mouseover", e => {
   else if (cp){ clearTimeout(calHideT); clearTimeout(calSwitchT); }
   else if (CALS.pop){ clearTimeout(calSwitchT); hideCalPop(); }
 });
-document.addEventListener("mouseover", e => { const b = e.target.closest && e.target.closest("[data-team]"); if (b && matchMedia("(hover: hover)").matches) popFor(b); });
-document.addEventListener("mouseout", e => { const b = e.target.closest && e.target.closest("[data-team]"); if (b && !b.contains(e.relatedTarget)) document.getElementById("pop").hidden = true; });
+// Abstimmungs-Tooltip: erscheint erst nach kurzem Verweilen (kein Aufblitzen beim Drüberfahren über die Liste)
+let popCur = null, popT = null;
+document.addEventListener("mouseover", e => {
+  const b = e.target.closest && e.target.closest("[data-team]");
+  if (!b || !matchMedia("(hover: hover)").matches || b === popCur) return;
+  popCur = b; clearTimeout(popT); popT = setTimeout(() => { if (popCur === b && document.body.contains(b)) popFor(b); }, 280);
+});
+document.addEventListener("mouseout", e => {
+  const b = e.target.closest && e.target.closest("[data-team]");
+  if (b && !b.contains(e.relatedTarget)){ clearTimeout(popT); popCur = null; document.getElementById("pop").hidden = true; }
+});
 // ---------- Start ----------
 if (!CLOUD){ save(); render(); }
 else {
@@ -568,14 +609,17 @@ else {
   fsDb = firebase.firestore(); dbRef = fsDb.collection("ttb").doc("state");
   setSync("verbinde …");
   firebase.auth().signInAnonymously().then(() => {
-    let created = false, backedUp = false;
+    let created = false, backedUp = false, seedPushed = false, lastSnapTxt = "";
     dbRef.onSnapshot(snap => {
       if (snap.exists){
-        const s = Object.assign(defaultState(), snap.data()); delete s.prefs;
-        const before = JSON.stringify(s.tournaments); mergeSeed(s);
-        state = s; render(); setSync("");
-        // neue Turniere aus der eingebauten Liste einmalig in die Datenbank übernehmen
-        if (JSON.stringify(s.tournaments) !== before) mutate(cur => mergeSeed(cur));
+        const raw = snap.data(), s = Object.assign(defaultState(), raw); delete s.prefs;
+        // eingebaute Turnierliste nur einmal pro Listenversion in die Datenbank übernehmen (nie hin und her schreiben)
+        const needSeed = (raw.seedVer || 0) < SEED_VER && !seedPushed;
+        if ((raw.seedVer || 0) <= SEED_VER) mergeSeed(s);
+        const txt = JSON.stringify(s);
+        if (txt !== lastSnapTxt){ lastSnapTxt = txt; state = s; render(); }
+        setSync("");
+        if (needSeed){ seedPushed = true; mutate(cur => mergeSeed(cur)); }
         if (!backedUp){ backedUp = true; dailyBackup(); }
       } else if (!snap.metadata.fromCache && !created){
         // Nur anlegen, wenn der Server sicher sagt, dass es noch nichts gibt – niemals einen vorhandenen Stand überschreiben

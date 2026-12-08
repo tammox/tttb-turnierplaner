@@ -358,3 +358,40 @@ input:focus,select:focus,textarea:focus{border-color:var(--y)}
 .bpin{background:none;border:0}
 .bpin span{display:block;width:12px;height:12px;border-radius:50%;background:#1a1408;border:2px solid var(--y2);box-shadow:0 0 0 3px rgba(224,189,102,.25)}
 .bpin b{position:absolute;left:16px;top:-4px;font:700 12px/1 var(--disp);letter-spacing:.06em;color:var(--y2);text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+
+/* Plätze: belegt / vorgemerkt / frei */
+.pbar{display:inline-flex;width:64px;height:7px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:2px;overflow:hidden;vertical-align:middle}
+.pbar i{display:block;height:100%}
+.pb-b{background:var(--y)}
+.pb-p{background:repeating-linear-gradient(135deg,rgba(224,189,102,.55) 0 3px,rgba(224,189,102,.15) 3px 6px)}
+.pnum{font-variant-numeric:tabular-nums;color:var(--mut)} .pnum b{color:var(--tx)} .pnum em{font-style:normal;color:var(--y2)}
+.bad{color:#f0b3a8}
+.ttime{font-variant-numeric:tabular-nums}
+.tag.warn{border-color:rgba(208,80,63,.5);background:var(--no-bg);color:#f0b3a8}
+/* Infoblock im aufgeklappten Turnier */
+.tinfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 24px;padding:12px 0 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.ti{display:flex;flex-direction:column;gap:3px}
+.til{font:700 11px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--y)}
+.tiv{color:var(--tx)} .tiv a{text-decoration:none} .tiv a .ico{width:13px;height:13px;vertical-align:-2px}
+.t-loc.big{align-items:flex-start;text-align:left;color:var(--tx);padding:0;line-height:1.35}
+.t-loc.big .ico{margin-top:3px;color:var(--y)}
+.t-loc.big b{color:var(--y2)}
+.pbig .pbar{width:100%;max-width:280px;height:10px;display:flex}
+.pleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13.5px}
+.pleg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.pleg .lb i{background:var(--y)} .pleg .lp i{background:repeating-linear-gradient(135deg,rgba(224,189,102,.6) 0 2px,rgba(224,189,102,.15) 2px 4px)} .pleg .lf i{background:rgba(255,255,255,.08)}
+.tag.soon{border-color:rgba(185,170,140,.45);background:rgba(185,170,140,.1);color:var(--mut)}
+.soonc{color:var(--y2)}
+/* Team-Anmeldung TTTB */
+.treg{display:inline-flex;align-items:center;gap:4px;margin-right:8px;padding:1px 7px;font:700 10.5px/1.5 var(--font);letter-spacing:.06em;text-transform:uppercase;border-radius:3px;vertical-align:2px}
+.treg .ico{width:11px;height:11px}
+.treg-reg{background:var(--yes-bg);color:var(--yes);border:1px solid rgba(143,191,106,.55)}
+.treg-plan{background:rgba(201,162,74,.12);color:var(--y2);border:1px solid rgba(201,162,74,.5)}
+.trow:has(.treg-reg){box-shadow:inset 3px 0 0 var(--yes)}
+.tregsel{max-width:260px}
+.pop:not([hidden]){animation:popIn .12s ease-out}
+@keyframes popIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.hero h1 .h1-link{order:1;display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--font);letter-spacing:.06em;text-transform:none;color:var(--mut);text-decoration:none;padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.25)}
+.hero h1 .h1-link .ico{width:12px;height:12px}
+.hero h1 .h1-link:hover{color:var(--y2);border-color:var(--y)}
+.hero h1::after{order:2} .hero h1::before{order:3}
