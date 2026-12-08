@@ -395,3 +395,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--y)}
 .hero h1 .h1-link .ico{width:12px;height:12px}
 .hero h1 .h1-link:hover{color:var(--y2);border-color:var(--y)}
 .hero h1::after{order:2} .hero h1::before{order:3}
+/* Zeile: Metadaten in festen Spalten */
+.t-meta{display:grid;grid-template-columns:minmax(0,190px) 62px 96px 150px minmax(0,1fr);align-items:center;gap:0 12px;margin-top:3px}
+.t-meta > *{min-width:0}
+.m-loc{justify-self:start;max-width:100%}
+.m-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-km{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.m-time{font-variant-numeric:tabular-nums}
+.m-pl{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.m-tags{display:flex;gap:5px;flex-wrap:wrap}
+@media (max-width:860px){ .t-meta{grid-template-columns:auto auto;gap:3px 10px} .m-km{text-align:left} .m-tags{grid-column:1/-1} }
