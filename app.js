@@ -78,18 +78,44 @@ function mergeSeed(s){
 function save(){ if (CLOUD) return; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { alert("Speichern fehlgeschlagen: " + e.message); } }
 // Änderung: sofort lokal anzeigen; mit Firebase wird dieselbe Änderung in einer Transaktion auf den aktuellen
 // Server-Stand angewendet. So gehen gleichzeitige Abstimmungen mehrerer Leute nicht verloren.
-function mutate(fn){
+// Sicherheitsstopp: Eine normale Änderung darf höchstens eine Person bzw. ein Turnier entfernen und den Stand nicht
+// stark verkleinern. Nur Import und Wiederherstellen (bewusste Aktionen mit Sicherung vorher) dürfen mehr.
+function shrinkProblem(before, after){
+  const pb = (before.players || []).length, pa = (after.players || []).length;
+  const tb = (before.tournaments || []).length, ta = (after.tournaments || []).length;
+  const vb = Object.values(before.votes || {}).reduce((n, v) => n + Object.keys(v || {}).length, 0);
+  const va = Object.values(after.votes || {}).reduce((n, v) => n + Object.keys(v || {}).length, 0);
+  const sb = JSON.stringify(before).length, sa = JSON.stringify(after).length;
+  if (pa < pb - 1) return "Es würden " + (pb - pa) + " Spieler:innen auf einmal gelöscht.";
+  if (ta < tb - 1) return "Es würden " + (tb - ta) + " Turniere auf einmal gelöscht.";
+  if (pa === pb && vb > 10 && va < vb * 0.5) return "Mehr als die Hälfte aller Abstimmungen würde verschwinden.";
+  if (sb > 5000 && sa < sb * 0.6) return "Der Team-Stand würde um mehr als 40 % kleiner.";
+  return "";
+}
+let lastServer = null;
+function mutate(fn, opts){
   if (!state) return;
-  fn(state); render();
+  const allowShrink = !!(opts && opts.allowShrink);
+  const before = JSON.parse(JSON.stringify(state));
+  fn(state);
+  const prob = allowShrink ? "" : shrinkProblem(before, state);
+  if (prob){ state = before; render(); alert("Sicherheitsstopp – nichts gespeichert.\n" + prob); return; }
+  render();
   if (!CLOUD){ save(); return; }
   fsDb.runTransaction(async tx => {
     const snap = await tx.get(dbRef);
     if (!snap.exists) throw new Error("Team-Stand nicht gefunden");
-    const cur = Object.assign(defaultState(), snap.data());
+    const old = Object.assign(defaultState(), snap.data()), cur = JSON.parse(JSON.stringify(old));
     fn(cur);
     if (!Array.isArray(cur.players) || !Array.isArray(cur.tournaments)) throw new Error("ungültiger Stand");
+    const p2 = allowShrink ? "" : shrinkProblem(old, cur);
+    if (p2) throw new Error("Sicherheitsstopp: " + p2);
     tx.set(dbRef, JSON.parse(JSON.stringify(cur)));
-  }).catch(e => { console.error(e); setSync("Speichern fehlgeschlagen: " + (e.code || e.message)); });
+  }).catch(e => {
+    console.error(e); setSync("Speichern fehlgeschlagen: " + (e.code || e.message));
+    if (lastServer){ state = JSON.parse(JSON.stringify(lastServer)); render(); }   // lokale Änderung zurücknehmen
+    if (String(e.message || "").indexOf("Sicherheitsstopp") === 0) alert(e.message + "\nNichts gespeichert.");
+  });
 }
 let fsDb = null, dbRef = null;
 function setSync(t){ const el = document.getElementById("sync"); if (el) el.textContent = t || ""; }
@@ -150,7 +176,10 @@ function placesHtml(t, big){
   return '<div class="pbig">' + bar + '<div class="pleg"><span class="lb"><i></i>' + pi.b + ' belegt</span><span class="lp"><i></i>' + pi.p + ' vorgemerkt</span><span class="lf"><i></i>' + pi.free + ' frei</span><span class="mut">von ' + pi.n + ' Plätzen</span></div></div>';
 }
 const slotInfo = t => { const m = /^(\d+)\/(\d+)$/.exec(t.slots || ""); return m ? { a: +m[1], b: +m[2], full: +m[1] >= +m[2] } : null; };
-const nearBerlin = t => /^1[0-6]/.test(t.plz || "");
+const nearBerlin = t => (!t.country || t.country === "de") && /^1[0-6]/.test(t.plz || "");
+const COUNTRIES = { de: "Deutschland", at: "Österreich", ch: "Schweiz", nl: "Niederlande", be: "Belgien", lu: "Luxemburg", dk: "Dänemark", pl: "Polen", cz: "Tschechien", fr: "Frankreich", gb: "Großbritannien", it: "Italien", es: "Spanien", se: "Schweden", no: "Norwegen" };
+const flag = c => c && c !== "de" ? String.fromCodePoint(...c.toUpperCase().split("").map(x => 127397 + x.charCodeAt(0))) + " " : "";
+const isTeam = t => /team/i.test(t.mode || "");
 
 // ---------- Kleinteile ----------
 function avatar(p, cls){
@@ -175,23 +204,29 @@ function renderMain(){
     '<div class="filters">' +
       ['fCancel|hideCancelled|Abgesagte ausblenden', 'fYes|onlyYes|Nur mit Zusagen', 'fNear|onlyNear|Nur Berlin & Umgebung'].map(x => { const [id, k, l] = x.split("|");
         return '<label class="fchip' + (prefs[k] ? " on" : "") + '"><input type="checkbox" id="' + id + '"' + (prefs[k] ? " checked" : "") + '><span class="fbox">' + ICO.yes + '</span>' + esc(l) + '</label>'; }).join("") +
+    '</div><div class="sortbar">' +
+      '<span class="sb-l">Format</span><div class="seg">' + [["", "Alle"], ["single", "Einzel"], ["team", "Team"]].map(o => '<button type="button" class="' + ((prefs.fmt || "") === o[0] ? "on" : "") + '" data-fmt="' + o[0] + '">' + o[1] + '</button>').join("") + '</div>' +
+      '<span class="sb-l">Sortieren</span><div class="seg">' + [["date", "Datum"], ["dist", "Entfernung"]].map(o => '<button type="button" class="' + ((prefs.sort || "date") === o[0] ? "on" : "") + '" data-sort="' + o[0] + '">' + o[1] + '</button>').join("") + '</div>' +
     '</div></section>';
   if (!players().length) h += '<div class="note">Noch keine Spieler:innen angelegt. <a href="#manage">In der Verwaltung hinzufügen</a>, dann kann abgestimmt werden.</div>';
   else if (!me) h += '<div class="note">Oben rechts auswählen, wer du bist – dann kannst du abstimmen.</div>';
-  const list = up.filter(t => (!prefs.onlyYes || tally(t).yes.length) && (!prefs.onlyNear || nearBerlin(t)));
-  h += '<div class="tlist">' + listHtml(list, me) + '</div>';
+  let list = up.filter(t => (!prefs.onlyYes || tally(t).yes.length) && (!prefs.onlyNear || nearBerlin(t)) &&
+    (prefs.fmt === "team" ? isTeam(t) : prefs.fmt === "single" ? !isTeam(t) : true));
+  const byDist = prefs.sort === "dist";
+  if (byDist) list = list.slice().sort((a, b) => (a.geo ? kmFromBerlin(a.geo) : 1e6) - (b.geo ? kmFromBerlin(b.geo) : 1e6) || a.date.localeCompare(b.date));
+  h += '<div class="tlist' + (byDist ? ' bydist' : '') + '">' + listHtml(list, me, false, byDist) + '</div>';
   if (past.length){
     h += '<button type="button" class="linkbtn past-t" data-past>' + (UIS.showPast ? "▾" : "▸") + ' Vergangene Turniere (' + past.length + ')</button>';
     if (UIS.showPast) h += '<div class="tlist past">' + listHtml(past.slice().reverse(), me, true) + '</div>';
   }
   return h;
 }
-function listHtml(list, me, isPast){
+function listHtml(list, me, isPast, flat){
   if (!list.length) return '<p class="empty">Keine Turniere für diese Auswahl.</p>';
   let h = "", lastM = "";
   list.forEach(t => {
     const m = t.date.slice(0, 7);
-    if (m !== lastM && !isPast){ lastM = m; h += '<div class="mhead">' + MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</div>'; }
+    if (m !== lastM && !isPast && !flat){ lastM = m; h += '<div class="mhead">' + MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</div>'; }
     h += rowHtml(t, me, isPast);
   });
   return h;
@@ -202,15 +237,15 @@ function rowHtml(t, me, isPast){
   const meBtns = me && !isPast ? '<div class="vote" role="group" aria-label="Meine Abstimmung">' + ["yes", "maybe", "no"].map(k =>
       '<button type="button" class="vb vb-' + k + (mv.st === k ? (mv.src === "cal" ? " on cal" : " on") : "") + '" data-vote="' + k + '" data-t="' + t.id + '" title="' + ST[k] + (mv.st === k && mv.src === "cal" ? " – aus deinem Kalender, klicken zum Bestätigen" : "") + '">' + ICO[k] + '</button>').join("") + '</div>' : '<div class="vote"></div>';
   let h = '<div class="trow' + (t.cancelled ? " cancelled" : "") + (tl.yes.length ? " has-yes" : "") + (open ? " open" : "") + '" data-row="' + t.id + '">' +
-    '<div class="t-date"><b>' + fmtDay(t.date).slice(3) + '</b><span>' + fmtDay(t.date).slice(0, 2) + '</span></div>' +
+    '<div class="t-date"><b>' + fmtDay(t.date).slice(3) + '</b><span>' + fmtDay(t.date).slice(0, 2) + (prefs.sort === "dist" ? ' ' + t.date.slice(0, 4) : '') + '</span></div>' +
     '<div class="t-main"><div class="t-name">' + (teamReg(t) ? '<span class="treg treg-' + teamReg(t) + '" title="' + TEAMREG[teamReg(t)] + '">' + (teamReg(t) === "reg" ? ICO.yes + 'angemeldet' : 'geplant') + '</span>' : '') + esc(t.name) + (url ? ' <a class="t-ext" href="' + esc(url) + '" target="_blank" rel="noopener" title="Auf tabletopturniere.de öffnen">' + ICO.ext + '</a>' : '') + '</div>' +
       // feste Spalten: Ort | km | Uhrzeit | Plätze | Hinweise – damit alles untereinander steht
       '<div class="t-meta">' +
-        '<button type="button" class="m-loc t-loc" data-map="' + t.id + '" title="Auf der Karte zeigen">' + ICO.pin + '<span>' + esc((t.plz ? t.plz + " " : "") + (t.city || "")) + '</span></button>' +
+        '<button type="button" class="m-loc t-loc" data-map="' + t.id + '" title="Auf der Karte zeigen">' + ICO.pin + '<span>' + flag(t.country) + esc((t.plz ? t.plz + " " : "") + (t.city || "")) + '</span></button>' +
         '<span class="m-km">' + (t.geo ? kmFromBerlin(t.geo) + ' km' : '') + '</span>' +
         '<span class="m-time">' + (t.start ? t.start + (t.end ? '–' + t.end : '') : '') + '</span>' +
         '<span class="m-pl">' + (t.cancelled ? '' : placesHtml(t)) + '</span>' +
-        '<span class="m-tags">' + (nearBerlin(t) ? '<span class="tag near">nah</span>' : '') + (t.endDate ? '<span class="tag">' + (Math.round((dOf(t.endDate) - dOf(t.date)) / 86400000) + 1) + ' Tage</span>' : '') +
+        '<span class="m-tags">' + (nearBerlin(t) ? '<span class="tag near">nah</span>' : '') + (isTeam(t) ? '<span class="tag team" title="' + esc(t.mode) + '">Team' + ((/(\d+)\s*Spieler/.exec(t.mode) || [])[1] ? ' · ' + /(\d+)\s*Spieler/.exec(t.mode)[1] + 'er' : '') + '</span>' : '') + (t.endDate ? '<span class="tag">' + (Math.round((dOf(t.endDate) - dOf(t.date)) / 86400000) + 1) + ' Tage</span>' : '') +
         (t.cancelled ? '<span class="tag bad">abgesagt</span>' : '') +
         ((ri => !ri ? '' : ri.k === "closed" ? '<span class="tag bad">Anmeldung geschlossen</span>' : ri.k === "wait" ? '<span class="tag soon" title="' + esc(ri.long) + '">' + esc(ri.txt) + '</span>' :
           (t.close && daysLeft(t.close) <= 21 ? '<span class="tag warn" title="Anmeldeschluss ' + fmtDT(t.close) + '">' + esc(ri.txt) + '</span>' : ''))(regInfo(t))) +
@@ -264,7 +299,7 @@ function kmFromBerlin(g){
 async function geocode(t){
   const key = [t.street, t.plz, t.city].join("|");
   if (t.geo && (t.geoQ === key || (!t.street && !t.geoQ))) return t.geo;
-  const base = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&accept-language=de";
+  const base = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=" + (t.country || "de") + "&accept-language=de";
   const tries = [];
   if (t.street && t.plz) tries.push(base + "&street=" + encodeURIComponent(cleanStreet(t.street)) + "&postalcode=" + encodeURIComponent(t.plz));
   if (t.plz) tries.push(base + "&postalcode=" + encodeURIComponent(t.plz));
@@ -278,7 +313,7 @@ async function geocode(t){
 // Straße für Navigation/Suche säubern: Zusätze wie „(Eingang …)“, „, 1. OG“ weg, „.75“ → „75“
 const cleanStreet = st => String(st || "").split(" · ")[0].replace(/\(.*?\)/g, "").replace(/,.*$/, "").replace(/\s\.(\d)/, " $1").replace(/\s+/g, " ").trim();
 // genaue Zieladresse für Google Maps (Route/Suche): Straße, PLZ Ort – ohne Straße nur PLZ Ort
-const navAddr = t => [cleanStreet(t.street), ((t.plz || "") + " " + (t.city || "")).trim()].filter(Boolean).join(", ") + ", Deutschland";
+const navAddr = t => [cleanStreet(t.street), ((t.plz || "") + " " + (t.city || "")).trim()].filter(Boolean).join(", ") + ", " + (COUNTRIES[t.country || "de"] || "");
 let leafletP = null;
 function loadLeaflet(){
   if (window.L) return Promise.resolve(window.L);
@@ -498,10 +533,12 @@ function renderManage(){
   const own = state.tournaments.filter(t => t.src !== "t3").sort((a, b) => a.date.localeCompare(b.date));
   h += '<div class="card"><h3>Turniere</h3><p class="mut">Die Turniere von tabletopturniere.de sind eingebaut (Stand ' + SEED_AT + '). Fehlt ein Termin, hier selbst eintragen.</p>' +
     '<h4>Eigenen Termin hinzufügen</h4><div class="row"><label>Datum<input type="date" id="ntDate"></label><label class="grow">Name<input type="text" id="ntName"></label></div>' +
-    '<div class="row"><label class="grow">Ort<input type="text" id="ntCity" placeholder="z. B. 10115 Berlin"></label><label class="grow">Link<input type="text" id="ntUrl" placeholder="optional"></label><button type="button" class="btn" id="ntAdd">' + ICO.plus + ' Hinzufügen</button></div>' +
+    '<div class="row"><label>Land<select id="ntCountry">' + Object.keys(COUNTRIES).map(c => '<option value="' + c + '">' + COUNTRIES[c] + '</option>').join("") + '</select></label><label class="grow">Straße<input type="text" id="ntStreet" placeholder="optional, für Karte und Route"></label></div>' +
+    '<div class="row"><label class="grow">PLZ und Ort<input type="text" id="ntCity" placeholder="z. B. 10115 Berlin oder 1010 Wien"></label><label class="grow">Link<input type="text" id="ntUrl" placeholder="optional"></label><button type="button" class="btn" id="ntAdd">' + ICO.plus + ' Hinzufügen</button></div>' +
     (own.length ? own.map(t => '<div class="mini"><b>' + fmtDay(t.date) + '</b><span>' + esc(t.name) + '</span><span class="mut">' + esc(t.city || "") + '</span><button type="button" class="ib" data-tdel="' + t.id + '" title="Löschen">' + ICO.x + '</button></div>').join("") : '') +
     '</div>';
   h += '<div class="card"><h3>Daten</h3><p class="mut">' + (CLOUD ? 'Gespeichert in der Team-Datenbank (Firebase), jeden Tag wird automatisch eine Sicherung angelegt. Export als zusätzliche Sicherung.' : 'Ohne Firebase liegt alles nur in diesem Browser. Zum Sichern oder Weitergeben exportieren und auf dem anderen Gerät importieren.') + '</p>' +
+    (CLOUD ? '<div class="row"><button type="button" class="btn ghost" id="bkList">Sicherungen anzeigen</button><button type="button" class="btn ghost" id="bkNow">Jetzt sichern</button></div><div id="bkBox"></div>' : '') +
     '<div class="row"><button type="button" class="btn" id="expBtn">Exportieren</button><label class="btn">Importieren<input type="file" accept="application/json,.json" id="impFile" hidden></label></div></div>';
   return h + '</div>';
 }
@@ -535,6 +572,8 @@ document.addEventListener("click", e => {
   if (g("[data-close]") || e.target.id === "modal"){ closeModal(); return; }
   if ((b = g("[data-row]")) && !g("button,a,input,select,label")){ UIS.open = UIS.open === b.dataset.row ? null : b.dataset.row; document.getElementById("pop").hidden = true; render(); return; }
   if ((b = g("[data-team]"))){ UIS.open = UIS.open === b.dataset.team ? null : b.dataset.team; document.getElementById("pop").hidden = true; render(); return; }
+  if ((b = g("[data-fmt]"))){ prefs.fmt = b.dataset.fmt; savePrefs(); render(); return; }
+  if ((b = g("[data-sort]"))){ prefs.sort = b.dataset.sort; savePrefs(); render(); return; }
   if (g("[data-past]")){ UIS.showPast = !UIS.showPast; render(); return; }
   if ((b = g("[data-cm]"))){ const k = +b.dataset.cm; if (!k){ const d = new Date(); CALS.y = d.getFullYear(); CALS.m = d.getMonth(); } else { CALS.m += k; if (CALS.m < 0){ CALS.m = 11; CALS.y--; } if (CALS.m > 11){ CALS.m = 0; CALS.y++; } } render(); return; }
   if ((b = g("[data-cteam]"))){ CALS.team = b.dataset.cteam === "1"; render(); return; }
@@ -554,11 +593,27 @@ document.addEventListener("click", e => {
     mutate(s => { s.players = s.players.filter(x => x.id !== id); delete s.cal[id]; Object.keys(s.votes).forEach(k => delete s.votes[k][id]); }); return; }
   if (g("#ntAdd")){
     const d = document.getElementById("ntDate").value, n = document.getElementById("ntName").value.trim(); if (!d || !n){ alert("Bitte Datum und Name eintragen."); return; }
-    const c = document.getElementById("ntCity").value.trim(), m = /^(\d{5})\s+(.*)$/.exec(c);
-    mutate(s => { s.tournaments.push({ id: uid("t"), src: "own", date: d, name: n, plz: m ? m[1] : "", city: m ? m[2] : c, url: document.getElementById("ntUrl").value.trim() }); });
+    const c = document.getElementById("ntCity").value.trim(), m = /^([A-Z]{0,2}-?\d{4,5}(?:\s?[A-Z]{2})?)\s+(.*)$/i.exec(c), country = document.getElementById("ntCountry").value, street = document.getElementById("ntStreet").value.trim();
+    mutate(s => { const x = { id: uid("t"), src: "own", date: d, name: n, plz: m ? m[1] : "", city: m ? m[2] : c, url: document.getElementById("ntUrl").value.trim() }; if (country !== "de") x.country = country; if (street) x.street = street; s.tournaments.push(x); });
     return;
   }
   if ((b = g("[data-tdel]"))){ if (!confirm("Termin löschen?")) return; const id = b.dataset.tdel; mutate(s => { s.tournaments = s.tournaments.filter(x => x.id !== id); delete s.votes[id]; }); return; }
+  if (g("#bkNow")){ writeBackup(stamp(), "von Hand").then(ok => alert(ok ? "Gesichert." : "Sicherung fehlgeschlagen.")); return; }
+  if (g("#bkList")){
+    const box = document.getElementById("bkBox"); box.innerHTML = '<p class="mut">Lade …</p>';
+    listBackups().then(list => {
+      window.__bk = list;
+      box.innerHTML = list.length ? '<div class="bklist">' + list.slice(0, 40).map((b, i) => { let n = "?"; try { const d = JSON.parse(b.data); n = d.players.length + " Spieler · " + Object.values(d.votes || {}).reduce((a, v) => a + Object.keys(v).length, 0) + " Stimmen"; } catch (e) {}
+        return '<div class="mini"><b>' + esc(new Date(b.at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })) + '</b><span>' + esc(b.note) + ' · ' + esc(n) + '</span><button type="button" class="linkbtn" data-bkres="' + i + '">Wiederherstellen</button></div>'; }).join("") + '</div>' : '<p class="empty">Noch keine Sicherungen.</p>';
+    }).catch(e => { box.innerHTML = '<p class="bad">Konnte Sicherungen nicht laden: ' + esc(e.code || e.message) + '</p>'; });
+    return;
+  }
+  if ((b = g("[data-bkres]"))){
+    const bk = (window.__bk || [])[+b.dataset.bkres]; if (!bk) return;
+    let ns; try { ns = Object.assign(defaultState(), JSON.parse(bk.data)); } catch (e) { alert("Sicherung beschädigt."); return; }
+    if (!confirm("Stand vom " + new Date(bk.at).toLocaleString("de-DE") + " wiederherstellen?\nDer aktuelle Stand wird vorher gesichert.")) return;
+    replaceAll(ns, "Wiederherstellen"); return;
+  }
   if (g("#expBtn")){
     const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "ttb-turnierplaner-" + today() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
@@ -580,7 +635,7 @@ document.addEventListener("change", e => {
   if (t.id === "impFile" && t.files[0]){
     const fr = new FileReader(); fr.onload = () => { try { const s = JSON.parse(fr.result); if (!s || !Array.isArray(s.players) || !Array.isArray(s.tournaments)) throw new Error("Datei passt nicht.");
       if (!confirm("Alle Daten durch die Datei ersetzen?")) return; const ns = Object.assign(defaultState(), s); delete ns.prefs; mergeSeed(ns);
-      if (CLOUD) mutate(cur => { Object.keys(cur).forEach(k => delete cur[k]); Object.assign(cur, JSON.parse(JSON.stringify(ns))); }); else { state = ns; save(); render(); } } catch (err) { alert("Import fehlgeschlagen: " + err.message); } };
+      if (CLOUD) replaceAll(ns, "Import"); else { state = ns; save(); render(); } } catch (err) { alert("Import fehlgeschlagen: " + err.message); } };
     fr.readAsText(t.files[0]);
   }
 });
@@ -622,6 +677,7 @@ else {
         const needSeed = (raw.seedVer || 0) < SEED_VER && !seedPushed;
         if ((raw.seedVer || 0) <= SEED_VER) mergeSeed(s);
         const txt = JSON.stringify(s);
+        lastServer = JSON.parse(txt);
         if (txt !== lastSnapTxt){ lastSnapTxt = txt; state = s; render(); }
         setSync("");
         if (needSeed){ seedPushed = true; mutate(cur => mergeSeed(cur)); }
@@ -636,11 +692,29 @@ else {
 }
 // Tägliche Sicherung (einmal pro Tag, wird nie überschrieben): ttb/backup_JJJJ-MM-TT
 async function dailyBackup(){
+  if (!state || !state.players.length) return;
+  await writeBackup(today());
+}
+// Sicherung anlegen (wird nie überschrieben – die Regeln erlauben nur Anlegen)
+async function writeBackup(suffix, note){
   try {
-    if (!state || !state.players.length) return;
-    const ref = fsDb.collection("ttb").doc("backup_" + today());
-    if ((await ref.get()).exists) return;
-    await ref.set({ at: Date.now(), data: JSON.stringify(state) });
-  } catch (e) { console.warn("Sicherung übersprungen", e); }
+    const ref = fsDb.collection("ttb").doc("backup_" + suffix);
+    if ((await ref.get()).exists) return true;
+    await ref.set({ at: Date.now(), note: note || "täglich", data: JSON.stringify(lastServer || state) });
+    return true;
+  } catch (e) { console.warn("Sicherung fehlgeschlagen", e); return false; }
+}
+const stamp = () => { const d = new Date(); return today() + "_" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()); };
+async function listBackups(){
+  const FP = firebase.firestore.FieldPath.documentId();
+  const q = await fsDb.collection("ttb").where(FP, ">=", "backup_").where(FP, "<", "backup`").get();
+  return q.docs.map(d => ({ id: d.id, at: (d.data() || {}).at || 0, note: (d.data() || {}).note || "", data: (d.data() || {}).data || "" })).sort((a, b) => b.at - a.at);
+}
+// Stand aus Sicherung oder Datei übernehmen – vorher wird der aktuelle Stand gesichert
+async function replaceAll(ns, why){
+  if (CLOUD){ const ok = await writeBackup(stamp(), "vor " + why); if (!ok && !confirm("Die Sicherung des aktuellen Stands hat nicht geklappt. Trotzdem fortfahren?")) return; }
+  // restoredAt ändert sich nur hier – nur dann lassen auch die Firestore-Regeln ein starkes Verkleinern zu
+  const at = Date.now();
+  mutate(cur => { Object.keys(cur).forEach(k => delete cur[k]); Object.assign(cur, JSON.parse(JSON.stringify(ns))); cur.restoredAt = at; }, { allowShrink: true });
 }
 })();

@@ -405,3 +405,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--y)}
 .m-pl{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .m-tags{display:flex;gap:5px;flex-wrap:wrap}
 @media (max-width:860px){ .t-meta{grid-template-columns:auto auto;gap:3px 10px} .m-km{text-align:left} .m-tags{grid-column:1/-1} }
+/* Sortieren / Format */
+.sortbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sb-l{font:700 11px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--y);margin-left:6px}
+.sb-l:first-child{margin-left:0}
+.sortbar .seg button{font-size:13px;padding:6px 11px}
+.tag.team{border-color:rgba(201,162,74,.55);background:rgba(201,162,74,.12);color:var(--y2)}
+.tlist.bydist .trow:first-child{border-top:0}
+.bklist{margin-top:8px;max-height:320px;overflow:auto}
