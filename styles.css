@@ -413,3 +413,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--y)}
 .tag.team{border-color:rgba(201,162,74,.55);background:rgba(201,162,74,.12);color:var(--y2)}
 .tlist.bydist .trow:first-child{border-top:0}
 .bklist{margin-top:8px;max-height:320px;overflow:auto}
+/* Konto-Menü: fest positioniert, nie außerhalb des Bildschirms */
+.me-menu{position:fixed;max-height:calc(100vh - 90px);overflow:auto}
+.me-wrap{margin-left:auto}
+@media (max-width:860px){ .me-wrap{order:2} .nav{order:3} }

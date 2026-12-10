@@ -557,7 +557,13 @@ function render(){
 }
 window.addEventListener("hashchange", () => { UIS.open = null; render(); window.scrollTo(0, 0); });
 const meWrap = document.getElementById("meWrap");
-document.getElementById("meBtn").addEventListener("click", e => { e.stopPropagation(); meWrap.classList.toggle("open"); });
+document.getElementById("meBtn").addEventListener("click", e => {
+  e.stopPropagation(); meWrap.classList.toggle("open");
+  // Menü immer vollständig im Bild halten (am Handy rutscht der Knopf sonst an den Rand)
+  const m = document.getElementById("meMenu"), r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(8, window.innerWidth - r.right) + "px"; m.style.left = "auto";
+  if (window.innerWidth < 520){ m.style.left = "8px"; m.style.right = "8px"; }
+});
 document.addEventListener("click", e => { if (!meWrap.contains(e.target)) meWrap.classList.remove("open"); });
 
 document.addEventListener("click", e => {
